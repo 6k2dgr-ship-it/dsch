@@ -278,7 +278,7 @@
   }
 
   /* ---------- 유튜브 ---------- */
-  var YT_LABEL = { live: '생중계', worship: '주일예배', series: '설교 시리즈', praise: '찬양' };
+  var YT_LABEL = { live: '생중계', worship: '주일예배', praiseWorship: '찬양예배', series: '설교 시리즈', praise: '찬양' };
 
   function ytSrc(kind) {
     var y = S.youtube || {};

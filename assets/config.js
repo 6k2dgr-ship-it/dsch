@@ -23,6 +23,7 @@ window.SITE = {
     channelId: 'UCAkoJRuzBw8s9QNFiVi2mQg',           // 예: UCxxxxxxxxxxxxxxxxxxxxxx  (생중계 + 주일예배 칸의 최신 영상)
     playlists: {
       worship: '',             // 주일예배 재생목록 ID (비워 두면 채널의 최신 업로드 영상이 나옴)
+      praiseWorship: '',       // 찬양예배 재생목록 ID (재생목록 설정에서 '새 동영상을 맨 위에 추가'를 켜면 최신 영상이 먼저 나옴)
       series: '',              // 설교 시리즈 재생목록 ID
       praise: ''               // 찬양 재생목록 ID
     }
