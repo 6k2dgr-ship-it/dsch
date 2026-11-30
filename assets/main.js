@@ -1,0 +1,577 @@
+/* 동산교회 홈페이지 공통 스크립트 */
+(function () {
+  var S = window.SITE || {};
+  var D = S.defaults || {};
+
+  var PAGES = [
+    { href: 'index.html', label: '홈' },
+    { href: 'about.html', label: '교회 소개' },
+    { href: 'people.html', label: '섬기는 분들' },
+    { href: 'sermons.html', label: '설교·영상' },
+    { href: 'news.html', label: '소식·주보' }
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function safeUrl(u) {
+    u = String(u || '').trim();
+    return /^https?:\/\//i.test(u) ? u : '';
+  }
+
+  function currentPage() {
+    var p = location.pathname.split('/').pop();
+    return p === '' ? 'index.html' : p;
+  }
+
+  function placeholder(title, desc) {
+    return '<div class="placeholder"><div><strong>' + esc(title) + '</strong>' + esc(desc) + '</div></div>';
+  }
+
+  /* ---------- 구글 시트 (웹에 게시된 CSV) ---------- */
+  function parseCSV(text) {
+    var rows = [], row = [], field = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        else if (c === '"') { q = false; }
+        else { field += c; }
+      } else if (c === '"') { q = true; }
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else { field += c; }
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  var sheetCache = {};
+  /* 결과: { rows: [...], sample: bool } — 시트 주소가 없으면 기본값(예시) */
+  function loadSheet(key) {
+    if (sheetCache[key]) return sheetCache[key];
+    var url = S.sheets && S.sheets[key];
+    var p = !url
+      ? Promise.resolve({ rows: (D[key] || []).slice(), sample: true })
+      : fetch(url, { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+          .then(function (t) {
+            var rows = parseCSV(t).slice(1).filter(function (r) {
+              return r.some(function (c) { return String(c).trim() !== ''; });
+            }).map(function (r) { return r.map(function (c) { return String(c).trim(); }); });
+            return { rows: rows, sample: false };
+          });
+    sheetCache[key] = p;
+    return p;
+  }
+
+  function sampleNote(what) {
+    return '<p class="sample-note">※ 예시 ' + what + '입니다. 구글 시트를 연결하면 실제 내용으로 바뀝니다.</p>';
+  }
+  function loadError(el) {
+    el.innerHTML = '<p class="lead">내용을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+  }
+
+  /* ---------- 헤더·푸터 ---------- */
+  function renderHeader() {
+    var el = document.getElementById('site-header');
+    if (!el) return;
+    var cur = currentPage();
+    var links = PAGES.map(function (p) {
+      var active = p.href === cur ? ' class="active" aria-current="page"' : '';
+      return '<a href="' + p.href + '"' + active + '>' + p.label + '</a>';
+    }).join('');
+    el.className = 'site-header';
+    el.innerHTML =
+      '<div class="container header-inner">' +
+        '<a class="logo" href="index.html"><span class="logo-mark">동</span><span class="logo-text">' + esc(S.churchName) + '</span></a>' +
+        '<button class="menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
+        '</button>' +
+        '<nav class="nav" id="nav">' + links + '</nav>' +
+      '</div>';
+    var btn = el.querySelector('.menu-btn');
+    var nav = el.querySelector('.nav');
+    btn.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+    });
+  }
+
+  function renderFooter() {
+    var el = document.getElementById('site-footer');
+    if (!el) return;
+    var ytUrl = safeUrl(S.youtube && S.youtube.channelUrl);
+    var yt = ytUrl ? '<a href="' + esc(ytUrl) + '" target="_blank" rel="noopener">유튜브 채널</a>' : '';
+    el.className = 'site-footer';
+    el.innerHTML =
+      '<div class="container">' +
+        '<div class="footer-inner">' +
+          '<div>' +
+            '<div class="footer-name">' + esc(S.churchName) + '</div>' +
+            '<div>' + esc(S.address) + '</div>' +
+            '<div>전화 <a href="tel:' + esc(S.phone) + '">' + esc(S.phone) + '</a> · ' + esc(S.email) + '</div>' +
+          '</div>' +
+          '<div class="footer-links">' +
+            PAGES.slice(1).map(function (p) { return '<a href="' + p.href + '">' + p.label + '</a>'; }).join('') +
+            yt +
+          '</div>' +
+        '</div>' +
+        '<div class="copyright"><span>© ' + new Date().getFullYear() + ' ' + esc(S.churchName) + '. All rights reserved.</span>' +
+        '<a href="admin.html" rel="nofollow">관리자</a></div>' +
+      '</div>';
+  }
+
+  function fillText() {
+    document.querySelectorAll('[data-site]').forEach(function (el) {
+      var v = S[el.getAttribute('data-site')];
+      if (v != null) el.textContent = v;
+    });
+  }
+
+  /* ---------- 예배 시간 (시트: 예배 | 시간 | 장소) ---------- */
+  function renderWorship() {
+    var els = document.querySelectorAll('[data-worship]');
+    if (!els.length) return;
+    loadSheet('worship').then(function (res) {
+      var rows = res.rows.map(function (w) {
+        return '<tr><td>' + esc(w[0]) + '</td><td>' + esc(w[1]) + '</td><td>' + esc(w[2]) + '</td></tr>';
+      }).join('');
+      els.forEach(function (el) {
+        el.innerHTML = '<table class="worship-table"><thead><tr><th>예배</th><th>시간</th><th>장소</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      });
+    }).catch(function () { els.forEach(loadError); });
+  }
+
+  /* ---------- 연혁 (시트: 연도 | 내용) ---------- */
+  function renderHistory() {
+    var els = document.querySelectorAll('[data-history]');
+    if (!els.length) return;
+    loadSheet('history').then(function (res) {
+      var html = '<ul class="timeline">' + res.rows.map(function (h) {
+        return '<li><span class="year">' + esc(h[0]) + '</span>' + esc(h[1]) + '</li>';
+      }).join('') + '</ul>';
+      els.forEach(function (el) { el.innerHTML = html; });
+    }).catch(function () { els.forEach(loadError); });
+  }
+
+  /* ---------- 사진 주소 ----------
+   * 시트의 '사진' 칸에 넣을 수 있는 것
+   *  1) 구글 드라이브 공유 링크 (https://drive.google.com/file/d/파일ID/view?usp=sharing 등)
+   *  2) 그 밖의 https 이미지 주소
+   *  3) assets/people/ 에 넣은 파일 이름 (예: pastor.jpg)
+   * 드라이브 링크는 작은 크기(width)로 불러와 페이지가 느려지지 않게 합니다.
+   */
+  function driveId(u) {
+    var m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?(?:.*&)?id=|uc\?(?:.*&)?id=|thumbnail\?(?:.*&)?id=)([\w-]{10,})/) ||
+            u.match(/docs\.google\.com\/uc\?(?:.*&)?id=([\w-]{10,})/);
+    return m ? m[1] : '';
+  }
+
+  function photoSrc(v, width) {
+    v = String(v || '').trim();
+    if (!v) return '';
+    var id = driveId(v);
+    if (id) return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (width || 800);
+    if (safeUrl(v)) return v;
+    return /^[\w.\-]+$/.test(v) ? 'assets/people/' + v : '';   // 파일 이름만 쓴 경우
+  }
+
+  /* 사진을 못 불러오면(공유 안 됨, 링크 오류 등) 조용히 대체 표시 */
+  function bindPhotoFallback(root) {
+    root.querySelectorAll('img[data-fallback]').forEach(function (img) {
+      img.addEventListener('error', function () {
+        var mode = img.getAttribute('data-fallback');
+        if (mode === 'hide') { (img.closest('.news-photo') || img).remove(); return; }
+        var d = document.createElement('div');
+        d.className = img.className;
+        d.setAttribute('aria-hidden', 'true');
+        d.textContent = mode;
+        img.replaceWith(d);
+      }, { once: true });
+    });
+  }
+
+  /* ---------- 섬기는 분들 (시트: 구분 | 이름 | 직분 | 소개 | 사진) ---------- */
+  function avatar(p, cls) {
+    var src = photoSrc(p[4], 480);
+    var initial = (p[1] || '○').charAt(0);
+    return src
+      ? '<img class="avatar' + (cls || '') + '" src="' + esc(src) + '" alt="' + esc(p[1]) + '" loading="lazy" referrerpolicy="no-referrer" data-fallback="' + esc(initial) + '">'
+      : '<div class="avatar' + (cls || '') + '" aria-hidden="true">' + esc(initial) + '</div>';
+  }
+
+  function renderPeople() {
+    var root = document.querySelector('[data-people]');
+    if (!root) return;
+    loadSheet('people').then(function (res) {
+      var by = {};
+      res.rows.forEach(function (r) { (by[r[0]] = by[r[0]] || []).push(r); });
+
+      var html = '';
+      (by['담임목사'] || []).forEach(function (p) {
+        html += section('담임목사',
+          '<div class="card pastor">' + avatar(p) +
+          '<div><div class="role">담임목사</div>' +
+          '<h3>' + esc(p[1]) + (p[2] ? ' ' + esc(p[2]) : '') + '</h3>' +
+          '<p class="bio">' + esc(p[3]) + '</p></div></div>', false);
+      });
+
+      if (by['교역자']) {
+        html += section('교역자', '<div class="grid grid-4">' + by['교역자'].map(function (p) {
+          return '<div class="card person">' + avatar(p) +
+            '<div class="role">' + esc(p[2]) + '</div><h3>' + esc(p[1]) + (p[2] ? ' ' + esc(p[2]) : '') + '</h3><p>' + esc(p[3]) + '</p></div>';
+        }).join('') + '</div>', true);
+      }
+
+      ['장로·섬김이', '선교사'].forEach(function (g, i) {
+        if (!by[g]) return;
+        html += section(g === '선교사' ? '후원 선교사' : g, '<div class="grid grid-3">' + by[g].map(function (p) {
+          return '<div class="card"><h3>' + esc(p[1]) + '</h3><p>' + esc(p[3]) + '</p></div>';
+        }).join('') + '</div>', i === 1);
+      });
+
+      if (res.sample) html += '<div class="container" style="padding-bottom:32px">' + sampleNote('내용') + '</div>';
+      root.innerHTML = html || '<section class="block"><div class="container"><p class="lead">등록된 내용이 없습니다.</p></div></section>';
+      bindPhotoFallback(root);
+    }).catch(function () { loadError(root); });
+
+    function section(title, inner, alt) {
+      return '<section class="block' + (alt ? ' alt' : '') + '"><div class="container">' +
+        '<div class="section-head"><h2>' + esc(title) + '</h2></div>' + inner + '</div></section>';
+    }
+  }
+
+  /* ---------- 소식 (시트: 날짜 | 구분 | 제목 | 내용 | 사진) ---------- */
+  function renderNews() {
+    var targets = document.querySelectorAll('[data-news]');
+    if (!targets.length) return;
+    loadSheet('news').then(function (res) {
+      var items = res.rows
+        .filter(function (r) { return r[2]; })
+        .sort(function (a, b) { return String(b[0]).localeCompare(String(a[0])); });
+      targets.forEach(function (el) {
+        var limit = parseInt(el.getAttribute('data-news'), 10) || items.length;
+        el.innerHTML = items.length
+          ? items.slice(0, limit).map(function (n) {
+              var src = photoSrc(n[4], 1000);
+              var photo = src
+                ? '<div class="news-photo"><img src="' + esc(src) + '" alt="' + esc(n[2]) + ' 사진" loading="lazy" referrerpolicy="no-referrer" data-fallback="hide"></div>'
+                : '';
+              return '<article class="news-item">' +
+                '<div class="date">' + esc(n[0]) + '</div>' +
+                '<div>' + (n[1] ? '<span class="tag">' + esc(n[1]) + '</span>' : '') +
+                '<h3>' + esc(n[2]) + '</h3><p>' + esc(n[3]) + '</p>' + photo + '</div>' +
+              '</article>';
+            }).join('')
+          : '<p class="lead">아직 등록된 소식이 없습니다.</p>';
+        if (res.sample) el.insertAdjacentHTML('beforeend', sampleNote('소식'));
+        bindPhotoFallback(el);
+      });
+    }).catch(function () { targets.forEach(loadError); });
+  }
+
+  /* ---------- 유튜브 ---------- */
+  var YT_LABEL = { live: '생중계', worship: '주일예배', series: '설교 시리즈', praise: '찬양' };
+
+  function ytSrc(kind) {
+    var y = S.youtube || {};
+    if (kind === 'live') return y.channelId ? 'https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(y.channelId) : '';
+    var id = y.playlists && y.playlists[kind];
+    // 주일예배 재생목록이 없으면 채널 ID만으로 '채널의 최신 업로드 영상'을 보여 줌
+    // (채널 ID 'UCxxxx'의 업로드 목록은 'UUxxxx')
+    if (!id && kind === 'worship' && /^UC[\w-]{22}$/.test(y.channelId || '')) id = 'UU' + y.channelId.slice(2);
+    return id ? 'https://www.youtube.com/embed/videoseries?list=' + encodeURIComponent(id) : '';
+  }
+
+  function setVideo(el, kind) {
+    var src = ytSrc(kind);
+    el.innerHTML = src
+      ? '<iframe src="' + esc(src) + '" title="' + esc(YT_LABEL[kind]) + ' 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+      : placeholder(YT_LABEL[kind] + ' 영상 자리', '유튜브 채널을 연결하면 이곳에 자동으로 나타납니다.');
+  }
+
+  /* ---------- 설교 다시보기 (시트: 날짜 | 제목 | 본문 | 설교자 | 영상 링크 | 시작 시간 | 끝 시간) ----------
+   * 끝 시간이 있으면 그 지점에서 소리·화면이 서서히 꺼지고 멈춤 (아래 playWithFade)
+   * 방법 A: 생중계 영상 링크 + 설교 시작 시간 → 설교 부분부터 재생
+   * 방법 B: 스튜디오에서 잘라 낸 영상 링크, 시작 시간 비움 → 처음부터 재생
+   */
+  function youtubeId(u) {
+    u = String(u || '').trim();
+    var m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+    if (m) return m[1];
+    return /^[\w-]{11}$/.test(u) ? u : '';
+  }
+
+  /* '42:10', '1:02:30', '42분 10초', '1시간 2분', '2530'(초), 링크 안의 t=2530 / t=42m10s 모두 허용 */
+  function toSeconds(v) {
+    v = String(v || '').trim();
+    if (!v) return 0;
+    if (/^\d+$/.test(v)) return parseInt(v, 10);
+    if (/^\d+(:\d{1,2}){1,2}$/.test(v)) {
+      return v.split(':').reduce(function (acc, n) { return acc * 60 + parseInt(n, 10); }, 0);
+    }
+    var h = v.match(/(\d+)\s*(?:시간|h)/i), mi = v.match(/(\d+)\s*(?:분|m(?!s))/i), s = v.match(/(\d+)\s*(?:초|s)/i);
+    if (h || mi || s) return (h ? +h[1] * 3600 : 0) + (mi ? +mi[1] * 60 : 0) + (s ? +s[1] : 0);
+    return 0;
+  }
+
+  function startFromLink(u) {
+    var m = String(u || '').match(/[?&#](?:t|start)=([\dhms]+)/i);
+    return m ? toSeconds(m[1]) : 0;
+  }
+
+  function fmtTime(sec) {
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0');
+  }
+
+  function sermonRows() {
+    return loadSheet('sermons').then(function (res) {
+      var items = res.rows.filter(function (r) { return r[1]; }).map(function (r) {
+        return {
+          date: r[0], title: r[1], text: r[2], preacher: r[3],
+          id: youtubeId(r[4]),
+          start: toSeconds(r[5]) || startFromLink(r[4]),
+          end: toSeconds(r[6])
+        };
+      }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+      return { items: items, sample: res.sample };
+    });
+  }
+
+  function playSermon(el, s, autoplay) {
+    if (!s.id) {
+      el.innerHTML = placeholder(s.title, '시트에 유튜브 영상 링크를 넣으면 이곳에서 재생됩니다.');
+      return;
+    }
+    if (s.end > s.start) { playWithFade(el, s, autoplay); return; }
+    plainSermon(el, s, autoplay);
+  }
+
+  function plainSermon(el, s, autoplay) {
+    var src = 'https://www.youtube.com/embed/' + encodeURIComponent(s.id) + '?rel=0' +
+      (s.start ? '&start=' + s.start : '') + (autoplay ? '&autoplay=1' : '');
+    el.innerHTML = '<iframe src="' + esc(src) + '" title="' + esc(s.title) + ' 설교 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+  }
+
+  /* ---------- 설교 끝에서 페이드아웃 ----------
+   * 시트의 '끝 시간'이 있으면 유튜브 플레이어 API로 재생 위치를 지켜보다가,
+   * 끝나기 FADE_SEC초 전부터 소리를 줄이고 화면을 어둡게 한 뒤 멈추고 안내 카드를 띄움.
+   * (아이폰은 브라우저에서 음량 조절이 막혀 있어 화면만 어두워짐)
+   */
+  var FADE_SEC = 5;
+  var ytApi = null;
+  function loadYouTubeApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (!ytApi) {
+      ytApi = new Promise(function (resolve, reject) {
+        var prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () { if (prev) prev(); resolve(); };
+        var tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.onerror = reject;
+        document.head.appendChild(tag);
+        setTimeout(reject, 10000);
+      });
+    }
+    return ytApi;
+  }
+
+  function playWithFade(el, s, autoplay) {
+    el.innerHTML =
+      '<div class="yt-slot"></div>' +
+      '<div class="yt-veil" aria-hidden="true"></div>' +
+      '<div class="yt-endcard" hidden>' +
+        '<p class="yt-end-title">설교가 끝났습니다</p>' +
+        '<p class="yt-end-sub">' + esc(s.title) + '</p>' +
+        '<div class="yt-end-btns">' +
+          '<button type="button" class="btn btn-primary" data-replay>설교 다시 보기</button>' +
+          '<a class="btn btn-outline" href="https://www.youtube.com/watch?v=' + encodeURIComponent(s.id) + '" target="_blank" rel="noopener">예배 전체 보기</a>' +
+        '</div>' +
+      '</div>';
+    var slot = el.querySelector('.yt-slot'), veil = el.querySelector('.yt-veil'), card = el.querySelector('.yt-endcard');
+
+    loadYouTubeApi().then(function () {
+      var timer = null, fading = false, done = false, baseVol = 100;
+      var player = new window.YT.Player(slot, {
+        videoId: s.id,
+        playerVars: { start: s.start || 0, rel: 0, playsinline: 1, autoplay: autoplay ? 1 : 0 },
+        events: {
+          onStateChange: function (e) {
+            if (e.data === window.YT.PlayerState.PLAYING) { if (!timer) timer = setInterval(tick, 200); }
+            else if (timer && e.data !== window.YT.PlayerState.BUFFERING) { clearInterval(timer); timer = null; }
+          }
+        }
+      });
+      var frame = player.getIframe && player.getIframe();
+      if (frame) frame.title = s.title + ' 설교 영상';
+
+      function setVeil(o) { veil.style.opacity = String(o); }
+      function tick() {
+        // 다른 영상으로 바뀌어 이 플레이어가 화면에서 사라졌으면 감시 중지
+        var f = player.getIframe && player.getIframe();
+        if (!f || !document.body.contains(f)) { clearInterval(timer); timer = null; return; }
+        if (done) return;
+        var left = s.end - player.getCurrentTime();
+        if (left <= 0) { finish(); return; }
+        if (left <= FADE_SEC) {
+          if (!fading) { fading = true; baseVol = player.getVolume() || 100; }
+          var k = left / FADE_SEC;
+          player.setVolume(Math.round(baseVol * k));
+          setVeil(1 - k);
+        } else if (fading) {            // 재생 막대를 앞으로 되돌린 경우
+          fading = false; player.setVolume(baseVol); setVeil(0);
+        }
+      }
+      function finish() {
+        done = true;
+        clearInterval(timer); timer = null;
+        player.pauseVideo();
+        setVeil(1);
+        veil.classList.add('blocking');
+        card.hidden = false;
+      }
+      card.querySelector('[data-replay]').addEventListener('click', function () {
+        done = false; fading = false;
+        card.hidden = true;
+        veil.classList.remove('blocking');
+        setVeil(0);
+        player.setVolume(baseVol);
+        player.seekTo(s.start || 0, true);
+        player.playVideo();
+      });
+    }).catch(function () { plainSermon(el, s, autoplay); });
+  }
+
+  function sermonMeta(s) {
+    return [s.date, s.text, s.preacher].filter(Boolean).map(esc).join(' · ');
+  }
+
+  function renderSermons() {
+    // 홈: 설교 탭에 내용이 있으면 '최근 주일예배' 자리에 최신 설교(설교 부분부터)
+    var homeEl = document.querySelector('[data-latest-sermon]');
+    // 설교 페이지: 설교 다시보기 목록
+    var listEl = document.querySelector('[data-sermon-list]');
+    if (!homeEl && !listEl) return;
+
+    sermonRows().then(function (res) {
+      var items = res.items;
+      if (homeEl && items.length && !res.sample) {
+        playSermon(homeEl, items[0], false);
+        var cap = document.querySelector('[data-latest-sermon-caption]');
+        if (cap) cap.innerHTML = '<b>최근 설교</b><br>' + esc(items[0].title) + '<br><span style="color:var(--muted);font-size:16px">' + sermonMeta(items[0]) + '</span>';
+      }
+      if (!listEl) return;
+      var section = listEl.closest('[data-sermon-section]');
+      if (!items.length) { if (section) section.style.display = 'none'; return; }
+
+      var player = document.getElementById(listEl.getAttribute('data-sermon-list'));
+      listEl.innerHTML = items.map(function (s, i) {
+        return '<button type="button" class="sermon-item" data-i="' + i + '">' +
+          '<span class="sermon-title">' + esc(s.title) + '</span>' +
+          '<span class="sermon-meta">' + sermonMeta(s) + '</span>' +
+          (s.start || s.end > s.start ? '<span class="sermon-start">▶ ' + fmtTime(s.start || 0) +
+            (s.end > s.start ? ' ~ ' + fmtTime(s.end) : '부터') + '</span>' : '') +
+        '</button>';
+      }).join('') + (res.sample ? sampleNote('설교 목록') : '');
+
+      listEl.querySelectorAll('.sermon-item').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var s = items[+b.getAttribute('data-i')];
+          document.querySelectorAll('[data-video-tabs] .tab').forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
+          listEl.querySelectorAll('.sermon-item').forEach(function (o) { o.classList.toggle('active', o === b); });
+          playSermon(player, s, true);
+          player.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    }).catch(function () { if (listEl) loadError(listEl); });
+  }
+
+  function renderVideos() {
+    document.querySelectorAll('[data-youtube]').forEach(function (el) {
+      setVideo(el, el.getAttribute('data-youtube'));
+    });
+    document.querySelectorAll('[data-video-tabs]').forEach(function (group) {
+      var target = document.getElementById(group.getAttribute('data-video-tabs'));
+      var tabs = group.querySelectorAll('.tab');
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+          tabs.forEach(function (o) { o.setAttribute('aria-selected', o === t ? 'true' : 'false'); });
+          setVideo(target, t.getAttribute('data-kind'));
+          if (history.replaceState) history.replaceState(null, '', '#' + t.getAttribute('data-kind'));
+        });
+      });
+      var hash = location.hash.replace('#', '');
+      var start = group.querySelector('.tab[data-kind="' + hash + '"]') || tabs[0];
+      if (start) start.click();
+    });
+  }
+
+  /* ---------- 주보 (구글 드라이브 폴더) ---------- */
+  function bulletinUrl() {
+    return S.bulletinFolderId ? 'https://drive.google.com/drive/folders/' + encodeURIComponent(S.bulletinFolderId) : '';
+  }
+
+  function renderBulletin() {
+    document.querySelectorAll('[data-bulletin]').forEach(function (el) {
+      el.innerHTML = S.bulletinFolderId
+        ? '<iframe src="https://drive.google.com/embeddedfolderview?id=' + encodeURIComponent(S.bulletinFolderId) + '#grid" title="주보 모음" loading="lazy"></iframe>'
+        : placeholder('주보 모음 자리', '구글 드라이브 ‘주보’ 폴더를 연결하면, 폴더에 넣은 주보가 이곳에 바로 보입니다.');
+    });
+  }
+
+  /* ---------- 링크 연결 ---------- */
+  function linkValue(key) {
+    switch (key) {
+      case 'bulletinFolder': return bulletinUrl();
+      case 'photoFolder': return S.photoFolderId ? 'https://drive.google.com/drive/folders/' + encodeURIComponent(S.photoFolderId) : '';
+      case 'sheetEdit': return safeUrl(S.admin && S.admin.sheetEditUrl);
+      case 'formEdit': return safeUrl(S.admin && S.admin.formEditUrl);
+      case 'responsesSheet': return safeUrl(S.admin && S.admin.responsesSheetUrl) || safeUrl(S.admin && S.admin.formEditUrl);
+      case 'youtubeStudio': return 'https://studio.youtube.com/';
+      case 'youtubeChannel': return safeUrl(S.youtube && S.youtube.channelUrl);
+      default: return safeUrl(S[key]);
+    }
+  }
+
+  function renderLinks() {
+    document.querySelectorAll('[data-link]').forEach(function (a) {
+      var url = linkValue(a.getAttribute('data-link'));
+      if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.removeAttribute('aria-disabled'); }
+      else {
+        a.removeAttribute('href');
+        a.setAttribute('aria-disabled', 'true');
+        a.title = '연결 준비 중';
+        if (a.hasAttribute('data-hide-empty')) a.style.display = 'none';
+      }
+    });
+
+    var addr = encodeURIComponent(S.address || '');
+    document.querySelectorAll('[data-map]').forEach(function (el) {
+      el.innerHTML = '<iframe src="https://maps.google.com/maps?q=' + addr + '&z=16&output=embed" title="교회 위치 지도" loading="lazy"></iframe>';
+    });
+    document.querySelectorAll('[data-naver-map]').forEach(function (a) { a.href = 'https://map.naver.com/p/search/' + addr; });
+    document.querySelectorAll('[data-kakao-map]').forEach(function (a) { a.href = 'https://map.kakao.com/?q=' + addr; });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    renderHeader();
+    renderFooter();
+    fillText();
+    renderWorship();
+    renderHistory();
+    renderPeople();
+    renderNews();
+    renderVideos();
+    renderSermons();
+    renderBulletin();
+    renderLinks();
+  });
+})();
