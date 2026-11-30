@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>소식·주보 | 동산교회</title>
+  <meta name="description" content="동산교회 교회 소식, 새가족 환영, 성도 소식, 주보 모음, 교회 앨범">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/config.js"></script>
+  <script src="assets/main.js"></script>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>소식·주보</h1>
+        <p>교회 소식과 주보, 교회 앨범을 확인하세요.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="container">
+        <div class="section-head"><h2>교회 소식</h2></div>
+        <div class="news-list" data-news></div>
+      </div>
+    </section>
+
+    <section class="block alt anchor" id="bulletin">
+      <div class="container">
+        <div class="section-head">
+          <h2>주보</h2>
+          <a class="more" data-link="bulletinFolder" data-hide-empty>새 창에서 보기 →</a>
+        </div>
+        <p class="lead">주보를 누르면 크게 보거나 내려받을 수 있습니다.</p>
+        <div class="embed-box" data-bulletin></div>
+      </div>
+    </section>
+
+    <section class="block anchor" id="album">
+      <div class="container">
+        <div class="section-head"><h2>교회 앨범</h2></div>
+        <div class="card center">
+          <h3>예배와 행사 사진을 함께 나눠요</h3>
+          <p>앨범에서 사진을 보고, 휴대폰으로 찍은 사진을 바로 올릴 수 있습니다. (구글 계정 필요)</p>
+          <div class="btn-row mt-24">
+            <a class="btn btn-primary" data-link="albumUrl">교회 앨범 열기</a>
+          </div>
+          <p class="sample-note">얼굴이 나온 사진은 본인 동의를 받아 올려 주세요. 내리고 싶은 사진은 교회 사무실로 말씀해 주세요.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>

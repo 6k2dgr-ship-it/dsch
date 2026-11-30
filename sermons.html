@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>설교·영상 | 동산교회</title>
+  <meta name="description" content="동산교회 예배 생중계, 주일예배, 설교 시리즈, 찬양 영상">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/config.js"></script>
+  <script src="assets/main.js"></script>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>설교·영상</h1>
+        <p>예배 생중계와 지난 설교를 다시 보실 수 있습니다.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="container">
+        <div class="tabs" role="tablist" data-video-tabs="player">
+          <button class="tab" role="tab" data-kind="live" aria-selected="false">생중계</button>
+          <button class="tab" role="tab" data-kind="worship" aria-selected="false">주일예배</button>
+          <button class="tab" role="tab" data-kind="series" aria-selected="false">설교 시리즈</button>
+          <button class="tab" role="tab" data-kind="praise" aria-selected="false">찬양</button>
+        </div>
+        <div class="video" id="player"></div>
+        <p class="lead mt-24">
+          영상 오른쪽 위의 목록 아이콘을 누르면 재생목록 안의 지난 영상을 고를 수 있습니다.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-outline" data-link="youtubeChannel" data-hide-empty>유튜브 채널에서 전체 보기</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 구글 시트 '설교' 탭에 내용이 있을 때만 보입니다 -->
+    <section class="block alt" data-sermon-section>
+      <div class="container">
+        <div class="section-head"><h2>설교 다시보기</h2></div>
+        <p class="lead">설교를 누르면 위 화면에서 설교 부분부터 재생됩니다.</p>
+        <div class="sermon-list" data-sermon-list="player"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>

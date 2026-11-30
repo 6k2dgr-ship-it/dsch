@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>동산교회</title>
+  <meta name="description" content="동산교회 홈페이지 — 예배 안내, 설교 영상, 교회 소식과 주보">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/config.js"></script>
+  <script src="assets/main.js"></script>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">WELCOME TO DONGSAN CHURCH</span>
+        <h1 data-site="vision">복의 근원 동산교회</h1>
+        <p class="verse" data-site="visionVerse"></p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="about.html#worship">예배 안내</a>
+          <a class="btn btn-light" href="about.html#newcomer">처음 오셨나요?</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="container">
+        <div class="section-head">
+          <h2>이번 주 예배</h2>
+          <a class="more" href="sermons.html">설교 더 보기 →</a>
+        </div>
+        <p class="lead">예배 시간에는 생중계가, 그 밖의 시간에는 최근 주일예배 영상이 나옵니다.</p>
+        <div class="grid grid-2">
+          <div>
+            <div class="video" data-youtube="live"></div>
+            <p class="mt-24 center"><b>생중계</b></p>
+          </div>
+          <div>
+            <div class="video" data-youtube="worship" data-latest-sermon></div>
+            <p class="mt-24 center" data-latest-sermon-caption><b>최근 주일예배</b></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block alt">
+      <div class="container">
+        <div class="grid grid-2">
+          <div>
+            <div class="section-head">
+              <h2>교회 소식</h2>
+              <a class="more" href="news.html">전체 보기 →</a>
+            </div>
+            <div class="news-list" data-news="3"></div>
+          </div>
+          <div>
+            <div class="section-head">
+              <h2>예배 시간</h2>
+              <a class="more" href="about.html#worship">자세히 →</a>
+            </div>
+            <div data-worship></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="container">
+        <div class="grid grid-3">
+          <a class="card" href="news.html#bulletin" style="text-decoration:none">
+            <h3>📄 이번 주 주보</h3>
+            <p>주보와 지난 주보를 휴대폰에서 바로 볼 수 있습니다.</p>
+          </a>
+          <a class="card" href="news.html#album" style="text-decoration:none">
+            <h3>📷 교회 앨범</h3>
+            <p>예배와 행사 사진을 함께 나눕니다.</p>
+          </a>
+          <a class="card" href="about.html#location" style="text-decoration:none">
+            <h3>📍 오시는 길</h3>
+            <p>지도, 주차, 버스 안내를 확인하세요.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>
