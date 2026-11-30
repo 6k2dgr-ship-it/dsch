@@ -73,6 +73,10 @@ window.SITE = {
   // 구글 포토 공유 앨범 주소 (비워 두면 앨범 버튼이 비활성화됨)
   albumUrl: 'https://photos.app.goo.gl/fuYRtGNLBpKH6zEC8',
 
+  // 구글 드라이브 '앨범' 폴더 ID — 공유: 링크가 있는 모든 사용자(뷰어)
+  // 이 폴더에 넣은 사진이 '소식·앨범' 페이지에 바로 보입니다. (구글 포토 앨범은 홈페이지에 직접 띄울 수 없음)
+  albumFolderId: '',
+
   /* ---------- 시트 연결 전 기본값 (예시) ---------- */
   defaults: {
     worship: [

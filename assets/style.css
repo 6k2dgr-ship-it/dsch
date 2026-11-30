@@ -264,6 +264,7 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 }
 .embed-box iframe { width: 100%; height: 480px; border: 0; display: block; }
 .map-box iframe { height: 380px; }
+.album-box iframe { height: 560px; }
 
 /* ---------- 사람 카드 ---------- */
 .person { text-align: center; }

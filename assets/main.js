@@ -527,6 +527,15 @@
     });
   }
 
+  /* ---------- 교회 앨범: 구글 드라이브 '앨범' 폴더의 사진을 바로 보여 줌 ---------- */
+  function renderAlbum() {
+    document.querySelectorAll('[data-album]').forEach(function (el) {
+      el.innerHTML = S.albumFolderId
+        ? '<iframe src="https://drive.google.com/embeddedfolderview?id=' + encodeURIComponent(S.albumFolderId) + '#grid" title="교회 앨범" loading="lazy"></iframe>'
+        : placeholder('교회 앨범 자리', '구글 드라이브 ‘앨범’ 폴더를 연결하면, 폴더에 넣은 사진이 이곳에 바로 보입니다.');
+    });
+  }
+
   /* ---------- 링크 연결 ---------- */
   function linkValue(key) {
     switch (key) {
@@ -572,6 +581,7 @@
     renderVideos();
     renderSermons();
     renderBulletin();
+    renderAlbum();
     renderLinks();
   });
 })();
