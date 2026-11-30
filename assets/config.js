@@ -30,7 +30,7 @@ window.SITE = {
   },
 
   // 구글 드라이브 '주보' 폴더 ID (폴더 주소 .../folders/여기부분)
-  bulletinFolderId: '',
+  bulletinFolderId: '1hTSXC_Fg6naLwVcagRXI8BJ0_uqdhKHI',
 
   // 구글 드라이브 '홈페이지 사진' 폴더 ID — 공유: 링크가 있는 모든 사용자(뷰어)
   // 관리자 바로가기의 '사진 폴더 열기' 버튼에 쓰입니다.
