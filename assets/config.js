@@ -11,8 +11,8 @@ window.SITE = {
   visionVerse: '“너는 마음을 다하고 목숨을 다하고 뜻을 다하여 주 너의 하나님을 사랑하라” (마 22:37)',
 
   // 교회 기본 정보 (예시 값 — 실제 정보로 바꿔 주세요)
-  address: '경기도 남양주시 ○○로 123',
-  phone: '031-000-0000',
+  address: '서울특별시 강동구 성내동 30-2 현대상가 2층 1호',
+  phone: '02-000-0000',
   email: 'church@example.com',
   parking: '교회 앞 주차장(20대), 만차 시 길 건너 공영주차장 이용',
   bus: '○○정류장 하차 후 도보 3분 (버스 1, 2, 3번)',
@@ -71,7 +71,7 @@ window.SITE = {
   newFamilyFormUrl: '',
 
   // 구글 포토 공유 앨범 주소 (비워 두면 앨범 버튼이 비활성화됨)
-  albumUrl: '',
+  albumUrl: 'https://photos.app.goo.gl/fuYRtGNLBpKH6zEC8',
 
   /* ---------- 시트 연결 전 기본값 (예시) ---------- */
   defaults: {

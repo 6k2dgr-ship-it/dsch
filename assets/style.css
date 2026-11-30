@@ -82,15 +82,15 @@ a { color: var(--primary); }
 /* ---------- 히어로 ---------- */
 .hero {
   position: relative; color: var(--white); text-align: center;
-  padding: 96px 0 112px;
+  padding: 38px 0 45px;
   background:
     linear-gradient(rgba(16, 40, 85, 0.10), rgba(16, 40, 85, 0.30)),
     url('hero.svg') center bottom / cover no-repeat,
     var(--primary);
 }
-.hero h1 { font-size: clamp(39px, 6.5vw, 62px); line-height: 1.35; margin: 0 0 18px; letter-spacing: -0.02em; text-shadow: 0 2px 14px rgba(16, 40, 85, 0.35); }
-.hero .verse { font-size: clamp(16px, 2.2vw, 19px); color: rgba(255, 255, 255, 0.92); margin: 0 auto 32px; max-width: 640px; }
-.hero .eyebrow { display: inline-block; font-size: 15px; letter-spacing: 0.2em; color: #d6e6f7; font-weight: 700; margin-bottom: 14px; }
+.hero h1 { font-size: clamp(39px, 6.5vw, 62px); line-height: 1.35; margin: 0 0 7px; letter-spacing: -0.02em; text-shadow: 0 2px 14px rgba(16, 40, 85, 0.35); }
+.hero .verse { font-size: clamp(16px, 2.2vw, 19px); color: rgba(255, 255, 255, 0.92); margin: 0 auto 13px; max-width: 640px; }
+.hero .eyebrow { display: inline-block; font-size: 15px; letter-spacing: 0.2em; color: #d6e6f7; font-weight: 700; margin-bottom: 6px; }
 .hero .btn-primary { background: var(--white); color: var(--primary-dark); }
 .hero .btn-primary:hover { background: var(--bg-tint); }
 .hero .btn-outline, .hero .btn-light { background: transparent; color: var(--white); border-color: rgba(255, 255, 255, 0.85); }
@@ -98,10 +98,10 @@ a { color: var(--primary); }
 
 .page-hero {
   background: linear-gradient(135deg, var(--bg-tint), var(--sky));
-  color: var(--heading); padding: 56px 0 48px; border-bottom: 1px solid var(--line);
+  color: var(--heading); padding: 22px 0 19px; border-bottom: 1px solid var(--line);
 }
 .page-hero h1 { margin: 0; font-size: clamp(28px, 4vw, 38px); }
-.page-hero p { margin: 8px 0 0; color: var(--muted); }
+.page-hero p { margin: 3px 0 0; color: var(--muted); }
 
 /* ---------- 버튼 ---------- */
 .btn {
@@ -121,12 +121,12 @@ a { color: var(--primary); }
 .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 
 /* ---------- 섹션 ---------- */
-section.block { padding: 64px 0; }
+section.block { padding: 26px 0; }
 section.block.alt { background: var(--bg-soft); }
-.section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
 .section-head h2 { margin: 0; font-size: clamp(24px, 3.2vw, 30px); color: var(--heading); letter-spacing: -0.02em; }
 .section-head .more { font-weight: 700; text-decoration: none; }
-.lead { color: var(--muted); margin: -12px 0 24px; }
+.lead { color: var(--muted); margin: -5px 0 10px; }
 
 .grid { display: grid; gap: 20px; }
 .grid > * { min-width: 0; }   /* 긴 링크·표가 칸을 넘치지 않게 */
@@ -138,7 +138,7 @@ section.block.alt { background: var(--bg-soft); }
 
 .card {
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 24px; box-shadow: var(--shadow);
+  padding: 10px 24px; box-shadow: var(--shadow);
 }
 a.card { text-decoration: none; color: inherit; transition: border-color .15s ease, transform .15s ease; }
 a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
@@ -180,7 +180,7 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 }
 .placeholder strong { display: block; font-size: 19px; color: var(--heading); margin-bottom: 4px; }
 
-.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .tab {
   min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--primary);
   background: var(--white); color: var(--primary); font-size: 17px; font-weight: 700; cursor: pointer;
@@ -211,7 +211,7 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 
 /* ---------- 예배 시간 ---------- */
 .worship-table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
-.worship-table th, .worship-table td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--line); }
+.worship-table th, .worship-table td { padding: 6px 20px; text-align: left; border-bottom: 1px solid var(--line); }
 .worship-table th { background: var(--bg-tint); color: var(--heading); font-size: 16px; }
 .worship-table tr:last-child td { border-bottom: 0; }
 .worship-table td:nth-child(2) { font-weight: 700; color: var(--heading); }
@@ -231,8 +231,8 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 /* ---------- 소식 ---------- */
 .news-list { display: grid; gap: 14px; }
 .news-item {
-  display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: start;
-  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px;
+  display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start;
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 22px;
 }
 .news-item .date { color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; }
 .news-item .tag {
@@ -247,6 +247,14 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
   border-radius: 12px; border: 1px solid var(--line); background: var(--bg-soft);
 }
 @media (max-width: 640px) { .news-item { grid-template-columns: 1fr; gap: 4px; } }
+/* 홈 '교회 소식'과 '예배 시간' 칸 높이 맞추기 */
+.equal-cols > div { display: flex; flex-direction: column; }
+.equal-cols .news-list, .equal-cols [data-worship] { flex: 1; }
+.equal-cols .news-list { display: flex; flex-direction: column; }
+.equal-cols .news-item { flex: 1; align-content: center; }
+.equal-cols .sample-note { display: none; }   /* 예시 안내는 소식 페이지에서만 */
+.equal-cols [data-worship] { display: flex; flex-direction: column; }
+.equal-cols .worship-table { flex: 1; }
 .sample-note { font-size: 15px; color: var(--muted); margin-top: 12px; }
 
 /* ---------- 임베드(드라이브·지도) ---------- */
@@ -273,16 +281,16 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 
 /* ---------- 단계 ---------- */
 .steps { counter-reset: step; display: grid; gap: 14px; padding: 0; margin: 0; list-style: none; }
-.steps li { position: relative; padding: 18px 20px 18px 72px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+.steps li { position: relative; min-height: 50px; padding: 7px 20px 7px 72px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
 .steps li::before {
   counter-increment: step; content: counter(step);
-  position: absolute; left: 20px; top: 18px; width: 36px; height: 36px; border-radius: 50%;
+  position: absolute; left: 20px; top: 7px; width: 36px; height: 36px; border-radius: 50%;
   background: var(--primary); color: var(--white); display: grid; place-items: center; font-weight: 800;
 }
 .steps strong { display: block; color: var(--heading); }
 
 .timeline { list-style: none; padding: 0; margin: 0; border-left: 3px solid var(--bg-tint); }
-.timeline li { padding: 0 0 18px 24px; position: relative; }
+.timeline li { padding: 0 0 7px 24px; position: relative; }
 .timeline li::before { content: ''; position: absolute; left: -9px; top: 10px; width: 15px; height: 15px; border-radius: 50%; background: var(--primary); }
 .timeline .year { font-weight: 800; color: var(--heading); margin-right: 10px; }
 
@@ -302,7 +310,7 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 }
 
 /* ---------- 푸터 ---------- */
-.site-footer { background: var(--bg-soft); color: var(--muted); padding: 40px 0; font-size: 16px; border-top: 1px solid var(--line); }
+.site-footer { background: var(--bg-soft); color: var(--muted); padding: 16px 0; font-size: 16px; border-top: 1px solid var(--line); }
 .site-footer a { color: var(--primary-dark); }
 .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; }
 .footer-name { font-size: 20px; font-weight: 800; color: var(--heading); margin-bottom: 6px; }
@@ -311,5 +319,5 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .copyright a { color: var(--muted); }
 
 .anchor { scroll-margin-top: 84px; }
-.mt-24 { margin-top: 24px; }
+.mt-24 { margin-top: 10px; }
 .center { text-align: center; }
