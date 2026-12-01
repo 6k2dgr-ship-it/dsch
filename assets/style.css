@@ -69,16 +69,16 @@ a { color: var(--primary); }
 }
 .menu-btn svg { width: 28px; height: 28px; }
 
+/* 휴대폰·태블릿: 메뉴를 로고 아래 수평 한 줄로 늘 보여 줌 (좁으면 옆으로 밀어서 보기) */
 @media (max-width: 820px) {
-  .menu-btn { display: grid; place-items: center; }
+  .header-inner { flex-wrap: wrap; height: auto; padding-top: 10px; }
   .nav {
-    display: none; position: absolute; left: 0; right: 0; top: 68px;
-    flex-direction: column; gap: 0; padding: 8px 16px 16px;
-    background: var(--white); border-bottom: 1px solid var(--line);
-    box-shadow: var(--shadow);
+    order: 3; width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 2px;
+    margin: 6px -8px 0; width: calc(100% + 16px); padding: 0 0 8px;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
-  .nav.open { display: flex; }
-  .nav a { font-size: 20px; padding: 14px 12px; border-radius: 10px; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: none; font-size: 15px; padding: 6px 8px; white-space: nowrap; }
 }
 
 /* ---------- 히어로 ---------- */
@@ -174,9 +174,28 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .on-air.is-live { color: #fff; background: #e53935; border-color: #e53935; box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.18); }
 .on-air.is-live::before { background: #fff; animation: live-pulse 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .on-air.is-live::before { animation: none; } }
+/* 설교·영상: 주일예배·찬양예배 영상 한 줄씩 */
+.video-row { gap: 10px; }
+.video-row.is-empty { grid-template-columns: 1fr; }
+.video-row.is-empty .video { aspect-ratio: auto; min-height: 160px; }
+.section-head.row-gap { margin-top: 28px; }
+.sermon-cap { margin: 6px 2px 0; font-size: 15px; line-height: 1.45; }
+.sermon-cap b { display: block; color: var(--heading); font-size: 16px; }
+.sermon-cap span { color: var(--muted); font-size: 14px; }
+.sermon-grid .sermon-sample { grid-column: 1 / -1; }
+.sermon-grid .yt-end-sub { display: none; }   /* 작은 칸에서는 설교 제목 줄 생략 */
+.sermon-grid .yt-end-btns .btn { min-height: 40px; padding: 0 14px; font-size: 15px; }
+
+/* 설교·영상 탭: 생중계 탭은 ON AIR 박스만 (조금 크게) */
+.tab.tab-onair, .tab.tab-onair[aria-selected="true"] { border: 0; background: none; padding: 0 4px; }
+.tab-onair .on-air { margin: 0; font-size: 15px; padding: 7px 14px; border-width: 2px; border-radius: 8px; }
+.tab-onair .on-air::before { width: 8px; height: 8px; }
+.tab-onair[aria-selected="true"] .on-air:not(.is-live) { color: var(--primary); border-color: var(--primary); }
 
 /* 생중계 (방송 중일 때만 보임) */
 .live-wrap { margin-bottom: 10px; }
+.tabs + .live-wrap { margin-top: 2px; }
+.live-wrap + .section-head { margin-top: 24px; }   /* 버튼(또는 큰 화면)과 설교 시리즈 사이 */
 .live-wrap + .grid { gap: 10px; }   /* 최근 설교·최근 찬양예배 사이 (휴대폰에서는 위아래 간격) */
 /* 확인하는 동안은 화면 밖에 둠 (display:none이면 유튜브 플레이어가 응답하지 않음) */
 .live-wrap.is-off { position: absolute; left: -10000px; top: 0; width: 640px; margin: 0; pointer-events: none; }
@@ -358,5 +377,6 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .copyright a { color: rgba(255, 255, 255, 0.6); }
 
 .anchor { scroll-margin-top: 84px; }
+@media (max-width: 820px) { .anchor { scroll-margin-top: 120px; } }   /* 메뉴 줄이 더해진 머리글 높이만큼 */
 .mt-24 { margin-top: 10px; }
 .center { text-align: center; }

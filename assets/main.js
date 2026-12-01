@@ -90,18 +90,11 @@
     el.innerHTML =
       '<div class="container header-inner">' +
         '<a class="logo" href="index.html"><img class="logo-mark" src="assets/logo.png" alt=""><span class="logo-text">' + esc(S.churchName) + '</span></a>' +
-        '<button class="menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
-        '</button>' +
         '<nav class="nav" id="nav">' + links + '</nav>' +
       '</div>';
-    var btn = el.querySelector('.menu-btn');
-    var nav = el.querySelector('.nav');
-    btn.addEventListener('click', function () {
-      var open = nav.classList.toggle('open');
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-    });
+    // 휴대폰에서 메뉴 줄이 옆으로 넘칠 때 현재 페이지 메뉴가 보이도록
+    var act = el.querySelector('.nav a.active');
+    if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
   function renderFooter() {
@@ -487,6 +480,7 @@
           var s = items[+b.getAttribute('data-i')];
           document.querySelectorAll('[data-video-tabs] .tab').forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
           listEl.querySelectorAll('.sermon-item').forEach(function (o) { o.classList.toggle('active', o === b); });
+          player.hidden = false;
           playSermon(player, s, true);
           player.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
@@ -502,14 +496,35 @@
   var LIVE_RECHECK_MS = 3 * 60 * 1000;
   function renderLive() {
     var wrap = document.querySelector('[data-live-wrap]');
+    var onAirs = document.querySelectorAll('[data-on-air]');
     var ch = (S.youtube || {}).channelId || '';
-    if (!wrap || !/^UC[\w-]{22}$/.test(ch)) return;
+    if ((!wrap && !onAirs.length) || !/^UC[\w-]{22}$/.test(ch)) return;
+    // 생중계 창이 없는 페이지(설교·영상)는 ON AIR 표시만 바꾸도록 화면 밖에서 확인만 함
+    var probeOnly = !wrap;
+    if (probeOnly) {
+      wrap = document.createElement('div');
+      wrap.className = 'live-wrap is-off';
+      wrap.setAttribute('aria-hidden', 'true');
+      wrap.innerHTML = '<div class="video" data-live-player></div>';
+      document.body.appendChild(wrap);
+    }
     var box = wrap.querySelector('[data-live-player]');
-    var onAir = document.querySelector('[data-on-air]');
+    // 생중계 창 대신 버튼+큰 화면이 든 영역(설교·영상): 확인은 화면 밖에서 하고, 방송 중이면 영역을 보이며 ON AIR 버튼을 누름
+    var liveTab = !box && document.querySelector('[data-video-tabs] .tab[data-kind="live"]');
+    var liveShown = false;
+    if (!box) {
+      var probeBox = document.createElement('div');
+      probeBox.className = 'live-wrap is-off';
+      probeBox.setAttribute('aria-hidden', 'true');
+      probeBox.innerHTML = '<div class="video" data-live-player></div>';
+      document.body.appendChild(probeBox);
+      box = probeBox.querySelector('[data-live-player]');
+    }
     function setOnAir(live) {
-      if (!onAir) return;
-      onAir.classList.toggle('is-live', live);
-      onAir.title = live ? '지금 생중계 중입니다' : '생중계 중이 아닙니다';
+      onAirs.forEach(function (el) {
+        el.classList.toggle('is-live', live);
+        el.title = live ? '지금 생중계 중입니다' : '생중계 중이 아닙니다';
+      });
     }
     function probe() {
       loadYouTubeApi().then(function () {
@@ -521,7 +536,10 @@
           if (settled) return;
           settled = true;
           if (live) {
-            wrap.classList.remove('is-off'); wrap.removeAttribute('aria-hidden'); setOnAir(true);
+            if (!probeOnly) { wrap.classList.remove('is-off'); wrap.removeAttribute('aria-hidden'); }
+            if (liveTab) liveTab.click();
+            liveShown = true;
+            setOnAir(true);
             // 방송이 끝나면(재생 상태 '종료') 다시 숨김
             var watch = setInterval(function () {
               var st = player.getPlayerState ? player.getPlayerState() : -1;
@@ -532,7 +550,15 @@
           hide();
         }
         function hide() {
-          wrap.classList.add('is-off'); wrap.setAttribute('aria-hidden', 'true'); setOnAir(false);
+          setOnAir(false);
+          if (!liveTab) { wrap.classList.add('is-off'); wrap.setAttribute('aria-hidden', 'true'); }
+          else if (liveShown && liveTab.getAttribute('aria-selected') === 'true') {
+            // 설교·영상: 생중계를 보던 큰 화면만 닫음 (다른 버튼으로 보던 영상은 그대로)
+            wrap.classList.add('is-off'); wrap.setAttribute('aria-hidden', 'true');
+            document.getElementById('tabplayer').innerHTML = '';
+            liveTab.setAttribute('aria-selected', 'false');
+          }
+          liveShown = false;
           try { player.destroy(); } catch (e) {}
           box.innerHTML = '';
           setTimeout(probe, LIVE_RECHECK_MS);
@@ -555,6 +581,50 @@
     probe();
   }
 
+  /* ---------- 설교·영상: 재생목록의 최근 영상 3개를 한 줄로 ----------
+   * 재생목록(없으면 채널 업로드 목록)의 1·2·3번째 영상을 각각 띄움.
+   */
+  var ROW_COUNT = 3;
+  function renderVideoRows() {
+    document.querySelectorAll('[data-yt-row]').forEach(function (row) {
+      var kind = row.getAttribute('data-yt-row');
+      var count = +row.getAttribute('data-count') || ROW_COUNT;
+      var src = ytSrc(kind);
+      if (!src) {
+        row.classList.add('is-empty');
+        row.innerHTML = '<div class="video">' + placeholder(YT_LABEL[kind] + ' 영상 자리', '유튜브 재생목록을 연결하면 최근 영상 ' + count + '개가 이곳에 나타납니다.') + '</div>';
+        return;
+      }
+      // videoseries 주소는 index를 무시하므로 listType=playlist 주소로 n번째 영상을 띄움
+      var list = (src.match(/[?&]list=([^&]+)/) || [])[1];
+      var html = '';
+      for (var i = 1; i <= count; i++) {
+        html += '<div class="video"><iframe src="' + esc('https://www.youtube.com/embed?listType=playlist&list=' + list + '&index=' + i) + '" title="' + esc(YT_LABEL[kind]) + ' 최근 영상 ' + i + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
+      }
+      row.innerHTML = html;
+    });
+  }
+
+  /* ---------- 설교 시리즈: 시트 '설교' 탭의 최근 설교 n개를 설교 부분만 ---------- */
+  function renderSermonGrid() {
+    var grid = document.querySelector('[data-sermon-grid]');
+    if (!grid) return;
+    var count = +grid.getAttribute('data-count') || 6;
+    sermonRows().then(function (res) {
+      var items = res.items.slice(0, count);
+      if (!items.length) {
+        grid.classList.add('is-empty');
+        grid.innerHTML = '<div class="video">' + placeholder('설교 영상 자리', '시트 ‘설교’ 탭에 영상 링크와 시작·끝 시간을 넣으면 설교 부분만 이곳에 나타납니다.') + '</div>';
+        return;
+      }
+      grid.innerHTML = items.map(function (s, i) {
+        return '<div class="sermon-cell"><div class="video" data-sermon-cell="' + i + '"></div>' +
+          '<p class="sermon-cap"><b>' + esc(s.title) + '</b><span>' + sermonMeta(s) + '</span></p></div>';
+      }).join('') + (res.sample ? '<div class="sermon-sample">' + sampleNote('설교') + '</div>' : '');
+      items.forEach(function (s, i) { playSermon(grid.querySelector('[data-sermon-cell="' + i + '"]'), s, false); });
+    }).catch(function () { loadError(grid); });
+  }
+
   function renderVideos() {
     document.querySelectorAll('[data-youtube]').forEach(function (el) {
       setVideo(el, el.getAttribute('data-youtube'));
@@ -565,10 +635,13 @@
       tabs.forEach(function (t) {
         t.addEventListener('click', function () {
           tabs.forEach(function (o) { o.setAttribute('aria-selected', o === t ? 'true' : 'false'); });
+          var lw = target.closest('[data-live-wrap]');   // 숨겨 둔 큰 화면이면 버튼을 누를 때 나타남
+          if (lw) { lw.classList.remove('is-off'); lw.removeAttribute('aria-hidden'); }
           setVideo(target, t.getAttribute('data-kind'));
           if (history.replaceState) history.replaceState(null, '', '#' + t.getAttribute('data-kind'));
         });
       });
+      if (group.hasAttribute('data-no-autostart')) return;   // 처음엔 큰 화면 없이 (생중계 때 renderLive가 ON AIR를 누름)
       var hash = location.hash.replace('#', '');
       var start = group.querySelector('.tab[data-kind="' + hash + '"]') || tabs[0];
       if (start) start.click();
@@ -599,6 +672,13 @@
 
   /* ---------- 링크 연결 ---------- */
   function linkValue(key) {
+    // 'list:재생목록이름' → 그 재생목록 페이지, 없으면 채널의 동영상 목록 (각 줄의 '더 보기')
+    if (key.indexOf('list:') === 0) {
+      var y = S.youtube || {}, pl = y.playlists && y.playlists[key.slice(5)];
+      if (pl) return 'https://www.youtube.com/playlist?list=' + encodeURIComponent(pl);
+      var ch = safeUrl(y.channelUrl);
+      return ch ? ch.replace(/\/+$/, '') + '/videos' : '';
+    }
     switch (key) {
       case 'bulletinFolder': return bulletinUrl();
       case 'photoFolder': return S.photoFolderId ? 'https://drive.google.com/drive/folders/' + encodeURIComponent(S.photoFolderId) : '';
@@ -640,6 +720,8 @@
     renderPeople();
     renderNews();
     renderVideos();
+    renderVideoRows();
+    renderSermonGrid();
     renderLive();
     renderSermons();
     renderBulletin();
