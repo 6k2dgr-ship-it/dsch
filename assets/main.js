@@ -89,7 +89,7 @@
     el.className = 'site-header';
     el.innerHTML =
       '<div class="container header-inner">' +
-        '<a class="logo" href="index.html"><span class="logo-mark">동</span><span class="logo-text">' + esc(S.churchName) + '</span></a>' +
+        '<a class="logo" href="index.html"><img class="logo-mark" src="assets/logo.png" alt=""><span class="logo-text">' + esc(S.churchName) + '</span></a>' +
         '<button class="menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
         '</button>' +

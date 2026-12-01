@@ -53,11 +53,11 @@ window.SITE = {
    * '사진' 칸: 구글 드라이브 '홈페이지 사진' 폴더에 올린 사진의 공유 링크를 붙여 넣기 (비워도 됨)
    */
   sheets: {
-    news: '',
-    worship: '',
-    people: '',
-    history: '',
-    sermons: ''
+    news: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=933829443',
+    worship: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=1766066709',
+    people: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=1168855021',
+    history: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=257917584',
+    sermons: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=1147320852'
   },
 
   // 관리자 바로가기(admin.html)에 쓰는 편집용 주소
