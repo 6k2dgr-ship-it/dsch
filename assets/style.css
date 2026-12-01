@@ -132,7 +132,9 @@ section.block { padding: 26px 0; }
 section.block.alt { background: var(--bg-soft); }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
 .section-head h2 { margin: 0; font-size: clamp(24px, 3.2vw, 30px); color: var(--heading); letter-spacing: -0.02em; }
-.section-head h2::after { content: ''; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--gold); margin-top: 6px; }
+.section-head h2 { position: relative; width: fit-content; line-height: 1.15; }
+.section-head h2::before { content: ''; display: block; width: 100%; height: 4px; border-radius: 2px; background: var(--gold); margin-bottom: 2px; }   /* 제목 위 금색 선: 제목 글자 길이만큼, 제목과 2px 간격 */
+.section-head h2 .on-air { position: absolute; left: 100%; top: 50%; transform: translateY(calc(-50% + 3px)); white-space: nowrap; }   /* ON AIR는 선 길이에 포함하지 않음 */
 .section-head .more { font-weight: 700; text-decoration: none; }
 .lead { color: var(--muted); margin: -5px 0 10px; }
 
@@ -160,19 +162,25 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
+/* 제목 옆 ON AIR 표시: 평소엔 흐리게, 생중계 중엔 빨갛게 */
+.on-air {
+  display: inline-flex; align-items: center; gap: 6px; vertical-align: middle;
+  margin-left: 8px; padding: 3px 9px; border-radius: 6px;
+  font-size: 13px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.2;
+  color: #9aa1ab; border: 1.5px solid #cfd4db; background: transparent;
+  transition: background .3s ease, color .3s ease, border-color .3s ease;
+}
+.on-air::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.on-air.is-live { color: #fff; background: #e53935; border-color: #e53935; box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.18); }
+.on-air.is-live::before { background: #fff; animation: live-pulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .on-air.is-live::before { animation: none; } }
+
 /* 생중계 (방송 중일 때만 보임) */
 .live-wrap { margin-bottom: 10px; }
 .live-wrap + .grid { gap: 10px; }   /* 최근 설교·최근 찬양예배 사이 (휴대폰에서는 위아래 간격) */
 /* 확인하는 동안은 화면 밖에 둠 (display:none이면 유튜브 플레이어가 응답하지 않음) */
 .live-wrap.is-off { position: absolute; left: -10000px; top: 0; width: 640px; margin: 0; pointer-events: none; }
-.live-badge {
-  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px;
-  font-size: 16px; font-weight: 800; color: #c62828;
-  background: #fdecec; border-radius: 999px; padding: 4px 14px;
-}
-.live-dot { width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: live-pulse 1.4s ease-in-out infinite; }
 @keyframes live-pulse { 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
 .live-video { box-shadow: var(--shadow); }
 
 /* 설교 끝 페이드아웃 */

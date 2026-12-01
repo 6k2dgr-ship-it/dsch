@@ -505,6 +505,12 @@
     var ch = (S.youtube || {}).channelId || '';
     if (!wrap || !/^UC[\w-]{22}$/.test(ch)) return;
     var box = wrap.querySelector('[data-live-player]');
+    var onAir = document.querySelector('[data-on-air]');
+    function setOnAir(live) {
+      if (!onAir) return;
+      onAir.classList.toggle('is-live', live);
+      onAir.title = live ? '지금 생중계 중입니다' : '생중계 중이 아닙니다';
+    }
     function probe() {
       loadYouTubeApi().then(function () {
         box.innerHTML = '<iframe src="https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(ch) +
@@ -515,7 +521,7 @@
           if (settled) return;
           settled = true;
           if (live) {
-            wrap.classList.remove('is-off'); wrap.removeAttribute('aria-hidden');
+            wrap.classList.remove('is-off'); wrap.removeAttribute('aria-hidden'); setOnAir(true);
             // 방송이 끝나면(재생 상태 '종료') 다시 숨김
             var watch = setInterval(function () {
               var st = player.getPlayerState ? player.getPlayerState() : -1;
@@ -526,7 +532,7 @@
           hide();
         }
         function hide() {
-          wrap.classList.add('is-off'); wrap.setAttribute('aria-hidden', 'true');
+          wrap.classList.add('is-off'); wrap.setAttribute('aria-hidden', 'true'); setOnAir(false);
           try { player.destroy(); } catch (e) {}
           box.innerHTML = '';
           setTimeout(probe, LIVE_RECHECK_MS);
