@@ -161,7 +161,8 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 /* 생중계 (방송 중일 때만 보임) */
-.live-wrap { margin-bottom: 24px; }
+.live-wrap { margin-bottom: 10px; }
+.live-wrap + .grid { gap: 10px; }   /* 최근 설교·최근 찬양예배 사이 (휴대폰에서는 위아래 간격) */
 /* 확인하는 동안은 화면 밖에 둠 (display:none이면 유튜브 플레이어가 응답하지 않음) */
 .live-wrap.is-off { position: absolute; left: -10000px; top: 0; width: 640px; margin: 0; pointer-events: none; }
 .live-badge {
