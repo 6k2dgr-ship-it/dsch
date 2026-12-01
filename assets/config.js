@@ -7,8 +7,9 @@
 window.SITE = {
   churchName: '동산교회',
   churchNameEn: 'Dongsan Church',
-  vision: '복의 근원 동산교회',
-  visionVerse: '“너는 마음을 다하고 목숨을 다하고 뜻을 다하여 주 너의 하나님을 사랑하라” (마 22:37)',
+  visionScript: '복의 근원',     // 첫 화면 제목 앞의 손글씨 부분 (글자를 바꾸면 index.html의 글꼴 주소 text=도 함께 바꿀 것)
+  vision: '동산교회',
+  visionVerse: '“그가 나를 푸른 풀밭에 누이시며” (시 23:2)',
 
   // 교회 기본 정보 (예시 값 — 실제 정보로 바꿔 주세요)
   address: '서울특별시 강동구 성내동 30-2 현대상가 2층 1호',

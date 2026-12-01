@@ -494,6 +494,61 @@
     }).catch(function () { if (listEl) loadError(listEl); });
   }
 
+  /* ---------- 생중계: 방송 중일 때만 홈 맨 위에 크게 ----------
+   * 채널의 live_stream 주소를 숨겨 둔 채 불러 보고, 영상이 잡히면(방송 중) 보여 줌.
+   * 방송이 없으면 숨긴 채로 3분마다 다시 확인.
+   * 주의: 유튜브에 '예약된 생방송'이 있으면 대기 화면이 잡혀 미리 나타날 수 있음.
+   */
+  var LIVE_RECHECK_MS = 3 * 60 * 1000;
+  function renderLive() {
+    var wrap = document.querySelector('[data-live-wrap]');
+    var ch = (S.youtube || {}).channelId || '';
+    if (!wrap || !/^UC[\w-]{22}$/.test(ch)) return;
+    var box = wrap.querySelector('[data-live-player]');
+    function probe() {
+      loadYouTubeApi().then(function () {
+        box.innerHTML = '<iframe src="https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(ch) +
+          '&enablejsapi=1&playsinline=1&rel=0&origin=' + encodeURIComponent(location.origin) +
+          '" title="생중계 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+        var settled = false, player;
+        function result(live) {
+          if (settled) return;
+          settled = true;
+          if (live) {
+            wrap.classList.remove('is-off'); wrap.removeAttribute('aria-hidden');
+            // 방송이 끝나면(재생 상태 '종료') 다시 숨김
+            var watch = setInterval(function () {
+              var st = player.getPlayerState ? player.getPlayerState() : -1;
+              if (st === 0) { clearInterval(watch); hide(); }
+            }, 30000);
+            return;
+          }
+          hide();
+        }
+        function hide() {
+          wrap.classList.add('is-off'); wrap.setAttribute('aria-hidden', 'true');
+          try { player.destroy(); } catch (e) {}
+          box.innerHTML = '';
+          setTimeout(probe, LIVE_RECHECK_MS);
+        }
+        player = new YT.Player(box.firstChild, {
+          events: {
+            onReady: function () {
+              setTimeout(function () {
+                // 방송이 없으면 onError(150)가 오고, 방송 중이면 영상 ID가 잡힘
+                var d = (player.getVideoData && player.getVideoData()) || {};
+                result(!!d.video_id && !d.errorCode);
+              }, 1500);
+            },
+            onError: function () { result(false); }
+          }
+        });
+        setTimeout(function () { result(false); }, 15000);
+      }).catch(function () { /* API를 못 불러오면 생중계 칸은 숨긴 채로 둠 */ });
+    }
+    probe();
+  }
+
   function renderVideos() {
     document.querySelectorAll('[data-youtube]').forEach(function (el) {
       setVideo(el, el.getAttribute('data-youtube'));
@@ -579,6 +634,7 @@
     renderPeople();
     renderNews();
     renderVideos();
+    renderLive();
     renderSermons();
     renderBulletin();
     renderAlbum();

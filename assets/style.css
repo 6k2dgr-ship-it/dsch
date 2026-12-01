@@ -87,10 +87,15 @@ a { color: var(--primary); }
   padding: 38px 0 45px;
   background:
     linear-gradient(rgba(16, 40, 85, 0.10), rgba(16, 40, 85, 0.30)),
-    url('hero.svg') center bottom / cover no-repeat,
+    url('hero_psalm23_a.svg') center bottom / cover no-repeat,
     var(--primary);
 }
 .hero h1 { font-size: clamp(39px, 6.5vw, 62px); line-height: 1.35; margin: 0 0 7px; letter-spacing: -0.02em; text-shadow: 0 2px 14px rgba(16, 40, 85, 0.35); }
+.hero h1 .vision-script {
+  font-family: 'Nanum Brush Script', cursive; font-weight: 400; font-size: 0.95em;
+  color: #f6e3b0; letter-spacing: 0; margin-right: 0.12em; white-space: nowrap;
+}
+.hero h1 .vision-name { white-space: nowrap; }
 .hero .verse { font-size: clamp(16px, 2.2vw, 19px); color: rgba(255, 255, 255, 0.92); margin: 0 auto 13px; max-width: 640px; }
 .hero .eyebrow { display: inline-block; font-size: 15px; letter-spacing: 0.2em; color: #f3dca8; font-weight: 700; margin-bottom: 6px; }
 .hero .btn-primary { background: var(--white); color: var(--primary-dark); }
@@ -154,6 +159,20 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
   background: var(--sky); border: 1px solid var(--line);
 }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* 생중계 (방송 중일 때만 보임) */
+.live-wrap { margin-bottom: 24px; }
+/* 확인하는 동안은 화면 밖에 둠 (display:none이면 유튜브 플레이어가 응답하지 않음) */
+.live-wrap.is-off { position: absolute; left: -10000px; top: 0; width: 640px; margin: 0; pointer-events: none; }
+.live-badge {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px;
+  font-size: 16px; font-weight: 800; color: #c62828;
+  background: #fdecec; border-radius: 999px; padding: 4px 14px;
+}
+.live-dot { width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: live-pulse 1.4s ease-in-out infinite; }
+@keyframes live-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+.live-video { box-shadow: var(--shadow); }
 
 /* 설교 끝 페이드아웃 */
 .yt-veil {

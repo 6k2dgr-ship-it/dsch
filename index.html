@@ -7,6 +7,7 @@
   <link rel="icon" href="assets/logo.png">
   <meta name="description" content="동산교회 홈페이지 — 예배 안내, 설교 영상, 교회 소식과 주보">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&amp;text=%EB%B3%B5%EC%9D%98%20%EA%B7%BC%EC%9B%90&amp;display=swap">
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/config.js"></script>
   <script src="assets/main.js"></script>
@@ -18,7 +19,7 @@
     <section class="hero">
       <div class="container">
         <span class="eyebrow">WELCOME TO DONGSAN CHURCH</span>
-        <h1 data-site="vision">복의 근원 동산교회</h1>
+        <h1><span class="vision-script" data-site="visionScript">복의 근원</span> <span class="vision-name" data-site="vision">동산교회</span></h1>
         <p class="verse" data-site="visionVerse"></p>
       </div>
     </section>
@@ -26,15 +27,15 @@
     <section class="block">
       <div class="container">
         <div class="section-head">
-          <h2>이번 주 예배</h2>
+          <h2>금주 예배</h2>
           <a class="more" href="sermons.html">설교 더 보기 →</a>
         </div>
-        <p class="lead">예배 시간에는 생중계가 나오고, 지난 예배는 주일예배와 찬양예배를 따로 보실 수 있습니다.</p>
-        <div class="grid grid-3">
-          <div>
-            <div class="video" data-youtube="live"></div>
-            <p class="mt-24 center"><b>생중계</b></p>
-          </div>
+        <p class="lead">생중계 중에는 이 자리에 실시간 예배가 크게 나타납니다. 지난 예배는 주일예배와 찬양예배로 보실 수 있습니다.</p>
+        <div class="live-wrap is-off" data-live-wrap aria-hidden="true">
+          <p class="live-badge"><span class="live-dot" aria-hidden="true"></span>지금 생중계 중</p>
+          <div class="video live-video" data-live-player></div>
+        </div>
+        <div class="grid grid-2">
           <div>
             <div class="video" data-youtube="worship" data-latest-sermon></div>
             <p class="mt-24 center" data-latest-sermon-caption><b>최근 주일예배</b></p>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice">
+  <!-- 시편 23편 A안: "그가 나를 푸른 풀밭에 누이시며" — 아침 햇살이 드는 푸른 초장과 양 떼 -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f9cc4"/>
+      <stop offset="0.45" stop-color="#a9c9d8"/>
+      <stop offset="0.72" stop-color="#f1dfae"/>
+      <stop offset="1" stop-color="#e9c98a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.72" cy="0.52" r="0.42">
+      <stop offset="0" stop-color="#fff6d8" stop-opacity="0.95"/>
+      <stop offset="0.25" stop-color="#ffe9a8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fae86"/><stop offset="1" stop-color="#6d9470"/>
+    </linearGradient>
+    <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5f9160"/><stop offset="1" stop-color="#3f7448"/>
+    </linearGradient>
+    <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f7a4a"/><stop offset="1" stop-color="#2a5c3a"/>
+    </linearGradient>
+    <linearGradient id="h4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b5d3b"/><stop offset="1" stop-color="#1b412b"/>
+    </linearGradient>
+    <g id="sheep">
+      <ellipse cx="0" cy="0" rx="19" ry="12" fill="#fbf8ef"/>
+      <circle cx="-10" cy="-6" r="8" fill="#fbf8ef"/><circle cx="4" cy="-8" r="9" fill="#fbf8ef"/><circle cx="14" cy="-3" r="7" fill="#fbf8ef"/>
+      <ellipse cx="22" cy="-4" rx="6.5" ry="5" fill="#3b3a36"/>
+      <rect x="-12" y="9" width="3.5" height="9" rx="1.5" fill="#3b3a36"/><rect x="8" y="9" width="3.5" height="9" rx="1.5" fill="#3b3a36"/>
+    </g>
+    <g id="lamb">
+      <ellipse cx="0" cy="0" rx="12" ry="8" fill="#ffffff"/>
+      <circle cx="-5" cy="-5" r="6" fill="#ffffff"/><circle cx="5" cy="-5" r="6" fill="#ffffff"/>
+      <ellipse cx="14" cy="-5" rx="4.5" ry="3.6" fill="#4a4842"/>
+      <rect x="-7" y="6" width="2.6" height="7" rx="1" fill="#4a4842"/><rect x="5" y="6" width="2.6" height="7" rx="1" fill="#4a4842"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="700" fill="url(#sky)"/>
+  <rect width="1600" height="700" fill="url(#sun)"/>
+
+  <!-- 햇살 -->
+  <g fill="#fff4cf" opacity="0.18">
+    <path d="M1152 364 L640 0 H760Z"/><path d="M1152 364 L980 0 H1080Z"/>
+    <path d="M1152 364 L1300 0 H1420Z"/><path d="M1152 364 L1600 120 V230Z"/>
+  </g>
+
+  <!-- 먼 산 -->
+  <path d="M0 400 C 180 340 330 360 470 385 S 760 330 960 370 S 1320 340 1600 380 V700 H0Z" fill="#9db7b0" opacity="0.75"/>
+  <!-- 언덕 -->
+  <path d="M0 450 C 220 405 430 420 640 445 S 1040 400 1260 425 S 1500 430 1600 420 V700 H0Z" fill="url(#h1)"/>
+  <path d="M0 515 C 260 470 520 490 780 505 S 1240 465 1600 490 V700 H0Z" fill="url(#h2)"/>
+  <path d="M0 580 C 330 545 640 575 940 570 S 1380 540 1600 560 V700 H0Z" fill="url(#h3)"/>
+  <path d="M0 640 C 380 615 760 650 1100 635 S 1460 620 1600 630 V700 H0Z" fill="url(#h4)"/>
+
+  <!-- 왼쪽 나무 -->
+  <g transform="translate(220 470)">
+    <rect x="-7" y="-10" width="14" height="60" rx="5" fill="#3d3223"/>
+    <circle cx="0" cy="-40" r="46" fill="#2f6340"/><circle cx="-34" cy="-18" r="32" fill="#2b5c3b"/>
+    <circle cx="34" cy="-20" r="34" fill="#336a45"/><circle cx="4" cy="-74" r="30" fill="#3a7550"/>
+  </g>
+  <!-- 오른쪽 작은 나무 -->
+  <g transform="translate(1430 440)">
+    <rect x="-5" y="-6" width="10" height="40" rx="4" fill="#3d3223"/>
+    <circle cx="0" cy="-28" r="30" fill="#356b47"/><circle cx="-22" cy="-12" r="20" fill="#2f6340"/><circle cx="22" cy="-14" r="22" fill="#3a7550"/>
+  </g>
+
+  <!-- 양 떼 (가운데 글자를 피해 좌우에) -->
+  <use href="#sheep" transform="translate(330 545) scale(1.05)"/>
+  <use href="#sheep" transform="translate(395 565)"/>
+  <use href="#lamb"  transform="translate(445 578)"/>
+  <use href="#sheep" transform="translate(290 600) scale(1.15)"/>
+  <use href="#sheep" transform="translate(1160 540) scale(-1 1)"/>
+  <use href="#sheep" transform="translate(1235 560) scale(-1.1 1.1)"/>
+  <use href="#lamb"  transform="translate(1190 585) scale(-1 1)"/>
+  <use href="#sheep" transform="translate(1320 610) scale(-1.2 1.2)"/>
+
+  <!-- 앞쪽 풀 -->
+  <g stroke="#173a26" stroke-width="3" stroke-linecap="round" opacity="0.7" fill="none">
+    <path d="M60 700 q4 -30 -6 -50"/><path d="M75 700 q2 -26 10 -44"/><path d="M90 700 q-2 -20 -10 -34"/>
+    <path d="M1500 700 q4 -30 -6 -50"/><path d="M1515 700 q2 -26 10 -44"/><path d="M1530 700 q-2 -20 -10 -34"/>
+  </g>
+</svg>
