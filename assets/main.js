@@ -266,7 +266,7 @@
                 : '';
               return '<article class="news-item">' +
                 '<div class="date">' + esc(String(n[0]).replace(/^\d{4}[-.\/]\s*/, '')) + '</div>' +
-                '<div>' + (n[1] ? '<span class="tag">' + esc(n[1]) + '</span>' : '') +
+                '<div>' + (n[1] ? '<span class="tag" data-tag="' + esc(n[1]) + '">' + esc(n[1]) + '</span>' : '') +
                 '<h3>' + esc(n[2]) + '</h3><p>' + esc(n[3]) + '</p>' + photo + '</div>' +
               '</article>';
             }).join('')

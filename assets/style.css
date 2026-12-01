@@ -1,20 +1,26 @@
 :root {
-  /* 오남광염교회 톤 팔레트: 비전 배너의 파랑 + 로고의 초록 */
+  /* 신뢰의 남색·파랑 + 로고의 초록 + 따뜻한 금색 */
   --bg: #ffffff;
-  --bg-soft: #f4f8fc;      /* 번갈아 쓰는 섹션 배경 */
+  --bg-soft: #faf7f1;      /* 번갈아 쓰는 섹션 배경 (따뜻한 아이보리) */
+  --navy: #142c55;         /* 깊은 남색: 푸터·표 머리·하위 페이지 머리 */
+  --gold: #b8862b;         /* 따뜻한 금색: 강조선·번호·연혁 점 */
+  --gold-soft: #fbf3e2;
+  --gold-ink: #7a5714;     /* 금색 배경 위 글자 */
+  --rose: #b4465a;         /* 성도 소식 등 */
+  --rose-soft: #fbecee;
   --bg-tint: #e7f0fa;      /* 연한 파랑 */
   --sky: #eaf3fb;          /* 연한 하늘 */
   --primary: #2a58a0;      /* 버튼·링크 (배너의 짙은 파랑, 흰 글자 대비 확보) */
   --primary-dark: #1f4583;
-  --heading: #1c3d72;
+  --heading: #16325f;
   --accent: #2f8a3a;       /* 직분 표시 등 (로고의 초록) */
   --accent-soft: #ebf6ea;
   --ink: #2b2f36;
   --muted: #5f6670;
-  --line: #e1e8f1;
+  --line: #e4e7ee;
   --white: #ffffff;
   --radius: 16px;
-  --shadow: 0 2px 12px rgba(42, 88, 160, 0.10);
+  --shadow: 0 4px 16px rgba(20, 44, 85, 0.08);
   --max: 1120px;
 }
 
@@ -44,6 +50,10 @@ a { color: var(--primary); }
   backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
 }
+.site-header::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+  background: linear-gradient(90deg, var(--navy) 0 60%, var(--accent) 60% 80%, var(--gold) 80% 100%);
+}
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--heading); }
 .logo-mark { width: 32px; height: 32px; border-radius: 8px; display: block; flex: none; }
@@ -55,7 +65,7 @@ a { color: var(--primary); }
   padding: 8px 14px; border-radius: 999px;
 }
 .nav a:hover { background: var(--bg-tint); }
-.nav a.active { background: var(--bg-tint); color: var(--primary-dark); font-weight: 800; }
+.nav a.active { background: var(--bg-tint); color: var(--primary-dark); font-weight: 800; box-shadow: inset 0 -3px 0 var(--gold); }
 
 .menu-btn {
   display: none; background: none; border: 0; cursor: pointer;
@@ -86,18 +96,18 @@ a { color: var(--primary); }
 }
 .hero h1 { font-size: clamp(39px, 6.5vw, 62px); line-height: 1.35; margin: 0 0 7px; letter-spacing: -0.02em; text-shadow: 0 2px 14px rgba(16, 40, 85, 0.35); }
 .hero .verse { font-size: clamp(16px, 2.2vw, 19px); color: rgba(255, 255, 255, 0.92); margin: 0 auto 13px; max-width: 640px; }
-.hero .eyebrow { display: inline-block; font-size: 15px; letter-spacing: 0.2em; color: #d6e6f7; font-weight: 700; margin-bottom: 6px; }
+.hero .eyebrow { display: inline-block; font-size: 15px; letter-spacing: 0.2em; color: #f3dca8; font-weight: 700; margin-bottom: 6px; }
 .hero .btn-primary { background: var(--white); color: var(--primary-dark); }
 .hero .btn-primary:hover { background: var(--bg-tint); }
 .hero .btn-outline, .hero .btn-light { background: transparent; color: var(--white); border-color: rgba(255, 255, 255, 0.85); }
 .hero .btn-outline:hover, .hero .btn-light:hover { background: rgba(255, 255, 255, 0.12); }
 
 .page-hero {
-  background: linear-gradient(135deg, var(--bg-tint), var(--sky));
-  color: var(--heading); padding: 22px 0 19px; border-bottom: 1px solid var(--line);
+  background: linear-gradient(120deg, var(--navy) 0%, var(--primary) 100%);
+  color: var(--white); padding: 26px 0 22px; border-bottom: 4px solid var(--gold);
 }
-.page-hero h1 { margin: 0; font-size: clamp(28px, 4vw, 38px); }
-.page-hero p { margin: 3px 0 0; color: var(--muted); }
+.page-hero h1 { margin: 0; font-size: clamp(28px, 4vw, 38px); color: var(--white); }
+.page-hero p { margin: 3px 0 0; color: rgba(255, 255, 255, 0.82); }
 
 /* ---------- 버튼 ---------- */
 .btn {
@@ -121,6 +131,8 @@ section.block { padding: 26px 0; }
 section.block.alt { background: var(--bg-soft); }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
 .section-head h2 { margin: 0; font-size: clamp(24px, 3.2vw, 30px); color: var(--heading); letter-spacing: -0.02em; }
+.section-head h2::after { content: ''; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--gold); margin-top: 6px; }
+section.block.alt .section-head h2::after { background: var(--accent); }
 .section-head .more { font-weight: 700; text-decoration: none; }
 .lead { color: var(--muted); margin: -5px 0 10px; }
 
@@ -135,7 +147,10 @@ section.block.alt { background: var(--bg-soft); }
 .card {
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 10px 24px; box-shadow: var(--shadow);
+  border-top: 4px solid var(--primary);
 }
+.grid > .card:nth-child(3n+2) { border-top-color: var(--accent); }
+.grid > .card:nth-child(3n+3) { border-top-color: var(--gold); }
 a.card { text-decoration: none; color: inherit; transition: border-color .15s ease, transform .15s ease; }
 a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .card h3 { margin: 0 0 8px; font-size: 21px; color: var(--heading); }
@@ -192,13 +207,13 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 18px 22px; transition: border-color .15s ease;
 }
-.sermon-item:hover, .sermon-item.active { border-color: var(--primary); }
+.sermon-item:hover, .sermon-item.active { border-color: var(--primary); box-shadow: inset 4px 0 0 var(--primary); }
 .sermon-item.active { background: var(--bg-tint); }
 .sermon-title { font-size: 20px; font-weight: 700; color: var(--heading); }
 .sermon-meta { grid-column: 1; font-size: 16px; color: var(--muted); }
 .sermon-start {
-  grid-column: 2; grid-row: 1 / span 2; font-size: 15px; font-weight: 700; color: var(--primary-dark);
-  background: var(--bg-tint); border-radius: 999px; padding: 6px 12px; white-space: nowrap;
+  grid-column: 2; grid-row: 1 / span 2; font-size: 15px; font-weight: 700; color: var(--gold-ink);
+  background: var(--gold-soft); border-radius: 999px; padding: 6px 12px; white-space: nowrap;
 }
 @media (max-width: 640px) {
   .sermon-item { grid-template-columns: 1fr; }
@@ -208,7 +223,8 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 /* ---------- 예배 시간 ---------- */
 .worship-table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
 .worship-table th, .worship-table td { padding: 6px 20px; text-align: left; border-bottom: 1px solid var(--line); }
-.worship-table th { background: var(--bg-tint); color: var(--heading); font-size: 16px; }
+.worship-table th { background: var(--navy); color: var(--white); font-size: 16px; }
+.worship-table tbody tr:nth-child(even) td { background: #f7f9fc; }
 .worship-table tr:last-child td { border-bottom: 0; }
 .worship-table td:nth-child(2) { font-weight: 700; color: var(--heading); }
 @media (max-width: 640px) {
@@ -229,12 +245,16 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .news-item {
   display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start;
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 22px;
+  border-left: 4px solid var(--primary);
 }
 .news-item .date { color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; }
 .news-item .tag {
   display: inline-block; font-size: 14px; font-weight: 700; color: var(--primary-dark);
   background: var(--bg-tint); border-radius: 999px; padding: 2px 10px; margin-bottom: 6px;
 }
+.news-item .tag[data-tag="행사"] { color: var(--gold-ink); background: var(--gold-soft); }
+.news-item .tag[data-tag="새가족"] { color: #236b2c; background: var(--accent-soft); }
+.news-item .tag[data-tag="성도 소식"] { color: var(--rose); background: var(--rose-soft); }
 .news-item h3 { margin: 0 0 4px; font-size: 20px; color: var(--heading); }
 .news-item p { margin: 0; color: var(--muted); }
 .news-photo { margin-top: 14px; }
@@ -284,11 +304,14 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
   position: absolute; left: 20px; top: 7px; width: 36px; height: 36px; border-radius: 50%;
   background: var(--primary); color: var(--white); display: grid; place-items: center; font-weight: 800;
 }
+.steps li:nth-child(2)::before { background: var(--accent); }
+.steps li:nth-child(3)::before { background: var(--gold); }
+.steps li:nth-child(4)::before { background: var(--navy); }
 .steps strong { display: block; color: var(--heading); }
 
-.timeline { list-style: none; padding: 0; margin: 0; border-left: 3px solid var(--bg-tint); }
+.timeline { list-style: none; padding: 0; margin: 0; border-left: 3px solid #ecdcb8; }
 .timeline li { padding: 0 0 7px 24px; position: relative; }
-.timeline li::before { content: ''; position: absolute; left: -9px; top: 10px; width: 15px; height: 15px; border-radius: 50%; background: var(--primary); }
+.timeline li::before { content: ''; position: absolute; left: -9px; top: 10px; width: 15px; height: 15px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px var(--white); }
 .timeline .year { font-weight: 800; color: var(--heading); margin-right: 10px; }
 
 .info-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
@@ -307,13 +330,13 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 }
 
 /* ---------- 푸터 ---------- */
-.site-footer { background: var(--bg-soft); color: var(--muted); padding: 16px 0; font-size: 16px; border-top: 1px solid var(--line); }
-.site-footer a { color: var(--primary-dark); }
+.site-footer { background: var(--navy); color: rgba(255, 255, 255, 0.78); padding: 22px 0 18px; font-size: 16px; border-top: 4px solid var(--gold); }
+.site-footer a { color: #f3dca8; }
 .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; }
-.footer-name { font-size: 20px; font-weight: 800; color: var(--heading); margin-bottom: 6px; }
+.footer-name { font-size: 20px; font-weight: 800; color: var(--white); margin-bottom: 6px; }
 .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
 .copyright { margin-top: 20px; font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.copyright a { color: var(--muted); }
+.copyright a { color: rgba(255, 255, 255, 0.6); }
 
 .anchor { scroll-margin-top: 84px; }
 .mt-24 { margin-top: 10px; }
