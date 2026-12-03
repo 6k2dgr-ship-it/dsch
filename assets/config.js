@@ -65,6 +65,8 @@ window.SITE = {
     // 주보: 날짜 | 1쪽 | 2쪽  (각 칸에 '교회 주보' 폴더에 올린 JPG의 공유 링크. 가장 최근 날짜 줄이 홈페이지에 보임)
     bulletin: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=496960107',
     // 선교사소식: 날짜 | 선교사 | 1쪽 | 2쪽 | 3쪽 | …  (A4 편지 한 통을 한 줄에, 쪽 순서대로 오른쪽 칸에 JPG 공유 링크. 쪽 수 제한 없음. 최근 4통이 소식·주보 페이지에 보임)
+    // 앨범대표: 사진 (홈 '교회 앨범' 카드에 보일 대표 사진 3장의 드라이브 공유 링크)
+    albumCover: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=1739967281',
     missionNews: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=1271216799'
   },
 

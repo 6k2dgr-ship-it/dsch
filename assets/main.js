@@ -897,6 +897,36 @@
     v.querySelector('.viewer-close').focus();
   }
 
+  /* ---------- 홈 아래 세 카드의 미리보기 그림 ----------
+   * 주보: 시트 '주보' 최근 줄의 1쪽 / 앨범: 시트 '앨범대표'의 사진 3장 / 오시는 길: 작은 지도
+   */
+  function renderCardThumbs() {
+    var boxes = document.querySelectorAll('[data-card-thumb]');
+    if (!boxes.length) return;
+    function img(src) { return '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'; }
+    boxes.forEach(function (el) {
+      var kind = el.getAttribute('data-card-thumb');
+      if (kind === 'map') {
+        var q = encodeURIComponent(S.mapAddress || S.address || '');
+        if (q) el.innerHTML = '<iframe src="https://maps.google.com/maps?q=' + q + '&z=15&output=embed" title="" tabindex="-1" loading="lazy"></iframe>';
+        return;
+      }
+      var key = kind === 'bulletin' ? 'bulletin' : 'albumCover';
+      if (!(S.sheets && S.sheets[key])) return;
+      loadSheet(key).then(function (res) {
+        var rows = res.rows.filter(function (r) { return r.some(Boolean); });
+        if (kind === 'bulletin') {
+          var r = rows.slice().sort(function (a, b) { return String(b[0]).localeCompare(String(a[0])); })[0];
+          var src = r && photoSrc(r[1], 800);
+          if (src) el.innerHTML = img(src);
+        } else {
+          var srcs = rows.map(function (r) { return photoSrc(r[0], 600); }).filter(Boolean).slice(0, 3);
+          if (srcs.length) { el.classList.add('is-trio'); el.innerHTML = srcs.map(img).join(''); }
+        }
+      }).catch(function () {});
+    });
+  }
+
   /* ---------- 교회 앨범: 구글 드라이브 '앨범' 폴더의 사진을 바로 보여 줌 ---------- */
   function renderAlbum() {
     document.querySelectorAll('[data-album]').forEach(function (el) {
@@ -995,6 +1025,7 @@
     renderSermons();
     renderBulletin();
     renderMissionNews();
+    renderCardThumbs();
     renderAlbum();
     renderLinks();
   });
