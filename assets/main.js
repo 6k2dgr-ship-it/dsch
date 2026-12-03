@@ -194,7 +194,7 @@
     root.querySelectorAll('img[data-fallback]').forEach(function (img) {
       img.addEventListener('error', function () {
         var mode = img.getAttribute('data-fallback');
-        if (mode === 'hide') { (img.closest('.news-photo') || img).remove(); return; }
+        if (mode === 'hide') { (img.closest('.news-photo') || img.closest('.news-thumb-img') || img).remove(); return; }
         var d = document.createElement('div');
         d.className = img.className + (mode === 'person' ? ' avatar-person' : '');
         d.setAttribute('aria-hidden', 'true');
@@ -270,6 +270,23 @@
   }
 
   /* ---------- 소식 (시트: 날짜 | 구분 | 제목 | 내용 | 사진) ---------- */
+  // 소식 오른쪽 작은 그림: 사진이 있으면 사진, 없으면 분류에 맞는 그림 (12-04 C안)
+  var NEWS_ICON = {
+    '행사': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    '새가족': '<path d="M12 20s-7-4.4-9.3-8.8C1 7.6 3.3 4.5 6.6 4.5c2 0 3.4 1.1 4.4 2.6 1-1.5 2.4-2.6 4.4-2.6 3.3 0 5.6 3.1 3.9 6.7C19 15.6 12 20 12 20z"/>',
+    '성도 소식': '<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.5 20c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M12.5 15.2c1-.5 2.4-.7 4-.7 3 0 5 2.3 5 5.5"/>',
+    '전도': '<path d="M3 10v4l11 4V6z"/><path d="M14 8.5c2.8.3 4.5 1.8 4.5 3.5s-1.7 3.2-4.5 3.5M6.5 15.3 7.5 20h3l-1-3.6"/>',
+    '': '<path d="M12 2.5v5M9.5 4.8h5"/><path d="M4.5 21V11.5L12 7l7.5 4.5V21z"/><path d="M10 21v-4.5h4V21"/>'
+  };
+  function newsThumb(n) {
+    var icon = NEWS_ICON[n[1]] || NEWS_ICON[''];
+    var src = photoSrc(n[4], 400);
+    return '<div class="news-thumb" data-tag="' + esc(n[1] || '') + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg>' +
+      (src ? '<button type="button" class="news-thumb-img" data-news-photo="' + esc(photoSrc(n[4], 2000)) + '" data-news-title="' + esc(n[2]) + '" aria-label="' + esc(n[2]) + ' 사진 크게 보기"><img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-fallback="hide"></button>' : '') +
+    '</div>';
+  }
+
   function renderNews() {
     var targets = document.querySelectorAll('[data-news]');
     if (!targets.length) return;
@@ -281,19 +298,18 @@
         var limit = parseInt(el.getAttribute('data-news'), 10) || items.length;
         el.innerHTML = items.length
           ? items.slice(0, limit).map(function (n) {
-              var src = photoSrc(n[4], 1000);
-              var photo = src
-                ? '<div class="news-photo"><img src="' + esc(src) + '" alt="' + esc(n[2]) + ' 사진" loading="lazy" referrerpolicy="no-referrer" data-fallback="hide"></div>'
-                : '';
               return '<article class="news-item">' +
                 '<div class="date">' + esc(String(n[0]).replace(/^\d{4}[-.\/]\s*/, '')) + '</div>' +
-                '<div>' + (n[1] ? '<span class="tag" data-tag="' + esc(n[1]) + '">' + esc(n[1]) + '</span>' : '') +
-                '<h3>' + esc(n[2]) + '</h3><p>' + esc(n[3]) + '</p>' + photo + '</div>' +
+                '<div class="news-body">' + (n[1] ? '<span class="tag" data-tag="' + esc(n[1]) + '">' + esc(n[1]) + '</span>' : '') +
+                '<h3>' + esc(n[2]) + '</h3><p>' + esc(n[3]) + '</p></div>' + newsThumb(n) +
               '</article>';
             }).join('')
           : '<p class="lead">아직 등록된 소식이 없습니다.</p>';
         if (res.sample) el.insertAdjacentHTML('beforeend', sampleNote('소식'));
         bindPhotoFallback(el);
+        el.querySelectorAll('[data-news-photo]').forEach(function (b) {
+          b.addEventListener('click', function () { openViewer(b.getAttribute('data-news-title'), [b.getAttribute('data-news-photo')]); });
+        });
       });
     }).catch(function () { targets.forEach(loadError); });
   }
