@@ -653,13 +653,37 @@
     return S.bulletinFolderId ? 'https://drive.google.com/drive/folders/' + encodeURIComponent(S.bulletinFolderId) : '';
   }
 
+  /* ---------- 주보 ----------
+   * 시트 '주보' 탭(날짜 | 1쪽 | 2쪽 | …)의 가장 최근 줄의 사진들을 위아래로 꽉 차게 보여 줌.
+   * 각 칸에는 '교회 주보' 폴더에 올린 JPG의 공유 링크를 붙여 넣음.
+   * 탭이 비어 있으면 폴더 목록(바둑판)을 대신 보여 줌.
+   */
   function renderBulletin() {
-    document.querySelectorAll('[data-bulletin]').forEach(function (el) {
+    var boxes = document.querySelectorAll('[data-bulletin]');
+    if (!boxes.length) return;
+    function folderView(el) {
       el.innerHTML = S.bulletinFolderId
         ? '<iframe src="https://drive.google.com/embeddedfolderview?id=' + encodeURIComponent(S.bulletinFolderId) + '#grid" title="주보 모음" loading="lazy"></iframe>'
         : placeholder('주보 모음 자리', '구글 드라이브 ‘주보’ 폴더를 연결하면, 폴더에 넣은 주보가 이곳에 바로 보입니다.');
-    });
+    }
+    var p = (S.sheets && S.sheets.bulletin) ? loadSheet('bulletin') : Promise.resolve({ rows: [] });
+    p.then(function (res) {
+      var rows = res.rows.filter(function (r) { return r.slice(1).some(Boolean); })
+        .sort(function (a, b) { return String(b[0]).localeCompare(String(a[0])); });
+      boxes.forEach(function (el) {
+        if (!rows.length) { folderView(el); return; }
+        var r = rows[0];
+        var pages = r.slice(1).map(function (v) { return photoSrc(v, 2000); }).filter(Boolean);
+        el.classList.add('bulletin-pages');
+        el.innerHTML = '<p class="bulletin-date">' + esc(r[0]) + ' 주보</p>' +
+          pages.map(function (src, i) {
+            return '<a href="' + esc(src) + '" target="_blank" rel="noopener" title="크게 보기">' +
+              '<img src="' + esc(src) + '" alt="' + esc(r[0]) + ' 주보 ' + (i + 1) + '쪽" referrerpolicy="no-referrer"></a>';
+          }).join('');
+      });
+    }).catch(function () { boxes.forEach(folderView); });
   }
+
 
   /* ---------- 교회 앨범: 구글 드라이브 '앨범' 폴더의 사진을 바로 보여 줌 ---------- */
   function renderAlbum() {

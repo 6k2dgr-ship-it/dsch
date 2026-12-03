@@ -58,12 +58,14 @@ window.SITE = {
     worship: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=1766066709',
     people: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=1168855021',
     history: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=257917584',
-    sermons: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=1147320852'
+    sermons: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=1147320852',
+    // 주보: 날짜 | 1쪽 | 2쪽  (각 칸에 '교회 주보' 폴더에 올린 JPG의 공유 링크. 가장 최근 날짜 줄이 홈페이지에 보임)
+    bulletin: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=496960107'
   },
 
   // 관리자 바로가기(admin.html)에 쓰는 편집용 주소
   admin: {
-    sheetEditUrl: '',          // 위 구글 시트의 편집 주소 (.../edit)
+    sheetEditUrl: 'https://docs.google.com/spreadsheets/d/1wh6BSCVW0b3n5jE5FyV4Pw959XvOIFm9tojqqfm9GyY/edit',          // 위 구글 시트의 편집 주소 (.../edit)
     formEditUrl: '',           // 새가족 구글 폼 편집 주소 (응답 탭에서 신청 확인)
     responsesSheetUrl: ''      // 새가족 응답이 모이는 시트 주소 (선택)
   },
