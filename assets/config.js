@@ -67,12 +67,12 @@ window.SITE = {
   // 관리자 바로가기(admin.html)에 쓰는 편집용 주소
   admin: {
     sheetEditUrl: 'https://docs.google.com/spreadsheets/d/1wh6BSCVW0b3n5jE5FyV4Pw959XvOIFm9tojqqfm9GyY/edit',          // 위 구글 시트의 편집 주소 (.../edit)
-    formEditUrl: '',           // 새가족 구글 폼 편집 주소 (응답 탭에서 신청 확인)
-    responsesSheetUrl: ''      // 새가족 응답이 모이는 시트 주소 (선택)
+    formEditUrl: 'https://docs.google.com/forms/d/1I4-m_o7yuTZOZDSKl6DoyjqLHu__jimsqlo8DhcQ048/edit#responses',           // 새가족 구글 폼 편집 주소 (응답 탭에서 신청 확인)
+    responsesSheetUrl: 'https://docs.google.com/spreadsheets/d/1YkSl5tKbTePsnazwnRJsjXVmT9yxlOJf-lJrD3E6qlk/edit'      // 새가족 응답이 모이는 시트 주소 (선택)
   },
 
   // 구글 폼 새가족 등록 신청서 주소 (성도용 링크)
-  newFamilyFormUrl: '',
+  newFamilyFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdn9Fh91BAS4UA07C5fzPcYbOz9IMeNdqgDDHvDnBH7mevwxQ/viewform',   // 게시된 응답자용 주소
 
   // 구글 포토 공유 앨범 주소 (비워 두면 앨범 버튼이 비활성화됨)
   albumUrl: 'https://photos.app.goo.gl/fuYRtGNLBpKH6zEC8',
