@@ -435,6 +435,18 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .steps li:nth-child(3)::before { background: var(--gold); }
 .steps li:nth-child(4)::before { background: var(--navy); }
 .steps strong { display: block; color: var(--heading); }
+/* 12-05 새가족 안내: 단계마다 오른쪽에 그림 (바탕은 단계 번호 색의 연한 색) */
+.steps li { padding-right: 84px; }
+.step-icon {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  width: 54px; height: 54px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--bg-tint); color: var(--primary-dark);
+}
+.step-icon svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.steps li:nth-child(2) .step-icon { background: var(--accent-soft); color: #236b2c; }
+.steps li:nth-child(3) .step-icon { background: var(--gold-soft); color: var(--gold-ink); }
+.steps li:nth-child(4) .step-icon { background: var(--sky-soft); color: var(--sky-ink); }
+@media (max-width: 640px) { .steps li { padding-right: 70px; } .step-icon { width: 48px; height: 48px; right: 10px; } .step-icon svg { width: 26px; height: 26px; } }
 
 .timeline { list-style: none; padding: 0; margin: 0; border-left: 3px solid #e3ecd0; }
 .timeline li { padding: 0 0 7px 24px; position: relative; }
