@@ -494,6 +494,7 @@
    * 주의: 유튜브에 '예약된 생방송'이 있으면 대기 화면이 잡혀 미리 나타날 수 있음.
    */
   var LIVE_RECHECK_MS = 3 * 60 * 1000;
+  var LIVE_RETRY_MS = 30 * 1000;
   function renderLive() {
     var wrap = document.querySelector('[data-live-wrap]');
     var onAirs = document.querySelectorAll('[data-on-air]');
@@ -512,6 +513,7 @@
     // 생중계 창 대신 버튼+큰 화면이 든 영역(설교·영상): 확인은 화면 밖에서 하고, 방송 중이면 영역을 보이며 ON AIR 버튼을 누름
     var liveTab = !box && document.querySelector('[data-video-tabs] .tab[data-kind="live"]');
     var liveShown = false;
+    var probing = false, nextCheck = null;
     if (!box) {
       var probeBox = document.createElement('div');
       probeBox.className = 'live-wrap is-off';
@@ -527,14 +529,18 @@
       });
     }
     function probe() {
+      if (probing) return;
+      probing = true;
+      clearTimeout(nextCheck);
       loadYouTubeApi().then(function () {
         box.innerHTML = '<iframe src="https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(ch) +
           '&enablejsapi=1&playsinline=1&rel=0&origin=' + encodeURIComponent(location.origin) +
           '" title="생중계 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
         var settled = false, player;
-        function result(live) {
+        function result(live, retrySoon) {
           if (settled) return;
           settled = true;
+          probing = false;
           if (live) {
             if (!probeOnly) { wrap.classList.remove('is-off'); wrap.removeAttribute('aria-hidden'); }
             if (liveTab) liveTab.click();
@@ -547,9 +553,9 @@
             }, 30000);
             return;
           }
-          hide();
+          hide(retrySoon);
         }
-        function hide() {
+        function hide(retrySoon) {
           setOnAir(false);
           if (!liveTab) { wrap.classList.add('is-off'); wrap.setAttribute('aria-hidden', 'true'); }
           else if (liveShown && liveTab.getAttribute('aria-selected') === 'true') {
@@ -561,7 +567,8 @@
           liveShown = false;
           try { player.destroy(); } catch (e) {}
           box.innerHTML = '';
-          setTimeout(probe, LIVE_RECHECK_MS);
+          // 응답이 늦어 확인을 못 한 경우(휴대폰 느린 망 등)는 30초 뒤 다시, 방송이 없으면 3분 뒤 다시
+          nextCheck = setTimeout(probe, retrySoon ? LIVE_RETRY_MS : LIVE_RECHECK_MS);
         }
         player = new YT.Player(box.firstChild, {
           events: {
@@ -575,9 +582,19 @@
             onError: function () { result(false); }
           }
         });
-        setTimeout(function () { result(false); }, 15000);
-      }).catch(function () { /* API를 못 불러오면 생중계 칸은 숨긴 채로 둠 */ });
+        setTimeout(function () { result(false, true); }, 25000);
+      }).catch(function () {
+        // API를 못 불러오면 생중계 칸은 숨긴 채로 두고 잠시 뒤 다시 시도
+        probing = false;
+        ytApi = null;
+        nextCheck = setTimeout(probe, LIVE_RETRY_MS);
+      });
     }
+    // 휴대폰은 화면을 끄거나 다른 앱을 보는 동안 확인이 멈추므로, 다시 볼 때 바로 확인
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && !liveShown) probe();
+    });
+    window.addEventListener('pageshow', function (e) { if (e.persisted && !liveShown) probe(); });
     probe();
   }
 
@@ -735,10 +752,42 @@
     document.querySelectorAll('[data-kakao-map]').forEach(function (a) { a.href = 'https://map.kakao.com/?q=' + addr; });
   }
 
+  /* ---------- 첫 화면: 시편 23편 화면과 비전 그림을 5초마다 돌아가며 ---------- */
+  var HERO_SEC = 5;
+  function initHeroSlides() {
+    var hero = document.querySelector('.hero');
+    if (!hero) return;
+    var slides = hero.querySelectorAll('.hero-slide');
+    if (!slides.length) return;
+    var total = slides.length + 1, cur = 0, timer;
+    var dots = document.createElement('div');
+    dots.className = 'hero-dots';
+    for (var i = 0; i < total; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', (i + 1) + '번째 화면');
+      b.addEventListener('click', (function (n) { return function () { show(n); start(); }; })(i));
+      dots.appendChild(b);
+    }
+    hero.appendChild(dots);
+    function show(n) {
+      cur = n;
+      slides.forEach(function (el, k) { el.classList.toggle('is-on', k + 1 === n); });
+      Array.prototype.forEach.call(dots.children, function (b, k) { b.setAttribute('aria-current', k === n ? 'true' : 'false'); });
+    }
+    function start() {
+      clearInterval(timer);
+      timer = setInterval(function () { show((cur + 1) % total); }, HERO_SEC * 1000);
+    }
+    show(0);
+    start();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     renderHeader();
     renderFooter();
     fillText();
+    initHeroSlides();
     renderWorship();
     renderHistory();
     renderPeople();
