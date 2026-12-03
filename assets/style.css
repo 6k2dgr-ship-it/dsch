@@ -55,10 +55,10 @@ a { color: var(--primary); }
 }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--heading); }
-.logo-mark { width: 32px; height: 32px; border-radius: 8px; display: block; flex: none; }
+.logo-mark { width: 33.6px; height: 33.6px; object-fit: contain; display: block; flex: none; }   /* 12-04 새 로고(파랑·초록 문 + 흰 십자가), 5% 크게 (32→33.6px) */
 .logo-text { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
 .logo-sub { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: #5f8a5e; line-height: 1; margin-right: -4px; white-space: nowrap; }   /* 로고와 붓글씨 '동산교회' 사이 '복의근원': 동산교회 글씨(높이 약 29px)의 70% 크기, 녹색 */
-.logo-name { display: block; height: 1.3em; width: auto; }   /* 붓글씨 '동산교회' 그림(logo_dongsan.png): 글자 크기와 같은 폭(가로≈4em) */
+.logo-name { display: block; height: 1.365em; width: auto; }   /* 12-04 머리글 동산교회만 5% 크게 (1.3em→1.365em, 하단은 .footer-name .logo-name 그대로) */   /* 붓글씨 '동산교회' 그림(logo_dongsan.png): 글자 크기와 같은 폭(가로≈4em) */
 
 .nav { display: flex; gap: 6px; }
 .nav a {
@@ -77,7 +77,7 @@ a { color: var(--primary); }
 /* 휴대폰·태블릿: 메뉴를 로고 아래 수평 한 줄로 늘 보여 줌 (좁으면 옆으로 밀어서 보기) */
 @media (max-width: 820px) {
   .header-inner { flex-wrap: wrap; justify-content: center; height: auto; padding-top: 10px; }   /* 로고·이름 가운데 */
-  .logo-mark { width: 36px; height: 36px; border-radius: 9px; }   /* 휴대폰 로고 (PC 32px) */
+  .logo-mark { width: 37.8px; height: 37.8px; }   /* 휴대폰 로고 5% 크게 (36→37.8px) */
   .logo { margin: 0 auto; }   /* 로고·이름 묶음을 화면 가운데에 */
   .logo-text { font-size: 26px; }   /* 휴대폰에서 이름 조금 크게 (PC 22px) */
   .logo-sub { font-size: 23.6px; }   /* 휴대폰: 동산교회(26px 기준)의 70% */
@@ -126,7 +126,7 @@ a { color: var(--primary); }
   filter: drop-shadow(0 2px 8px rgba(16, 40, 85, 0.45));
 }
 .hero .verse { font-size: clamp(16px, 2.2vw, 19px); color: rgba(255, 255, 255, 0.92); margin: 0 auto 13px; max-width: 640px; }
-.hero .eyebrow { display: inline-block; font-size: 15px; letter-spacing: 0.2em; color: #f3dca8; font-weight: 700; margin-bottom: 6px; }
+.hero .eyebrow { display: inline-block; font-size: 16.5px; letter-spacing: 0.2em; color: #ffd75e; font-weight: 800; margin-bottom: 6px; text-shadow: 0 1px 6px rgba(20, 50, 30, 0.45); }   /* 12-04 10% 크게(15→16.5px), 연한 금색 → 선명한 금빛 + 은은한 그림자 */
 .hero .btn-primary { background: var(--white); color: var(--primary-dark); }
 .hero .btn-primary:hover { background: var(--bg-tint); }
 .hero .btn-outline, .hero .btn-light { background: transparent; color: var(--white); border-color: rgba(255, 255, 255, 0.85); }

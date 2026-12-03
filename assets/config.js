@@ -38,7 +38,7 @@ window.SITE = {
 
   // 구글 드라이브 '홈페이지 사진' 폴더 ID — 공유: 링크가 있는 모든 사용자(뷰어)
   // 관리자 바로가기의 '사진 폴더 열기' 버튼에 쓰입니다.
-  photoFolderId: '',
+  photoFolderId: '1CIS6K3HcYLSFiLKUwbtzmHbqErWU8mhX',
 
   /*
    * 구글 시트 '동산교회 홈페이지' 한 파일에 탭 4개를 만들고,
