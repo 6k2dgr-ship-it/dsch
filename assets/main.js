@@ -97,6 +97,19 @@
     if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
+  // '02-482-4047, 473-4047' → 번호마다 전화 걸기 링크 (지역번호가 없으면 앞 번호의 지역번호를 붙여 걸기)
+  function phoneLinks(v) {
+    var area = '';
+    return String(v || '').split(',').map(function (n) {
+      n = n.trim();
+      if (!n) return '';
+      var m = n.match(/^(0\d{1,2})-/);
+      if (m) area = m[1];
+      var dial = (!m && area && /^\d{3,4}-\d{4}$/.test(n)) ? area + '-' + n : n;
+      return '<a href="tel:' + esc(dial.replace(/[^\d+]/g, '')) + '">' + esc(n) + '</a>';
+    }).filter(Boolean).join(', ');
+  }
+
   function renderFooter() {
     var el = document.getElementById('site-footer');
     if (!el) return;
@@ -107,9 +120,9 @@
       '<div class="container">' +
         '<div class="footer-inner">' +
           '<div>' +
-            '<div class="footer-name">' + esc(S.churchName) + '</div>' +
+            '<div class="footer-name"><img class="logo-name" src="assets/logo_dongsan.png" alt="' + esc(S.churchName) + '"></div>' +
             '<div>' + esc(S.address) + '</div>' +
-            '<div>전화 <a href="tel:' + esc(S.phone) + '">' + esc(S.phone) + '</a> · ' + esc(S.email) + '</div>' +
+            '<div>전화 ' + phoneLinks(S.phone) + (S.email ? ' · ' + esc(S.email) : '') + '</div>' +
           '</div>' +
           '<div class="footer-links">' +
             PAGES.slice(1).map(function (p) { return '<a href="' + p.href + '">' + p.label + '</a>'; }).join('') +
@@ -744,7 +757,7 @@
       }
     });
 
-    var addr = encodeURIComponent(S.address || '');
+    var addr = encodeURIComponent(S.mapAddress || S.address || '');
     document.querySelectorAll('[data-map]').forEach(function (el) {
       el.innerHTML = '<iframe src="https://maps.google.com/maps?q=' + addr + '&z=16&output=embed" title="교회 위치 지도" loading="lazy"></iframe>';
     });
