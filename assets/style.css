@@ -54,6 +54,7 @@ a { color: var(--primary); }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--heading); }
 .logo-mark { width: 32px; height: 32px; border-radius: 8px; display: block; flex: none; }
 .logo-text { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.logo-sub { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: #5f8a5e; line-height: 1; margin-right: -4px; white-space: nowrap; }   /* 로고와 붓글씨 '동산교회' 사이 '복의근원': 동산교회 글씨(높이 약 29px)의 70% 크기, 녹색 */
 .logo-name { display: block; height: 1.3em; width: auto; }   /* 붓글씨 '동산교회' 그림(logo_dongsan.png): 글자 크기와 같은 폭(가로≈4em) */
 
 .nav { display: flex; gap: 6px; }
@@ -76,6 +77,7 @@ a { color: var(--primary); }
   .logo-mark { width: 36px; height: 36px; border-radius: 9px; }   /* 휴대폰 로고 (PC 32px) */
   .logo { margin: 0 auto; }   /* 로고·이름 묶음을 화면 가운데에 */
   .logo-text { font-size: 26px; }   /* 휴대폰에서 이름 조금 크게 (PC 22px) */
+  .logo-sub { font-size: 23.6px; }   /* 휴대폰: 동산교회(26px 기준)의 70% */
   .nav {
     order: 3; width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 2px;
     margin: 6px -8px 0; width: calc(100% + 16px); padding: 0 0 8px;
