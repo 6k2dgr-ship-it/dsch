@@ -217,30 +217,40 @@
     var root = document.querySelector('[data-people]');
     if (!root) return;
     loadSheet('people').then(function (res) {
-      var by = {};
-      res.rows.forEach(function (r) { (by[r[0]] = by[r[0]] || []).push(r); });
-
-      var html = '';
-      (by['담임목사'] || []).forEach(function (p) {
-        html += section('담임목사',
-          '<div class="card pastor">' + avatar(p) +
-          '<div><div class="role">담임목사</div>' +
-          '<h3>' + esc(p[1]) + (p[2] ? ' ' + esc(p[2]) : '') + '</h3>' +
-          '<p class="bio">' + esc(p[3]) + '</p></div></div>', false);
+      // 구분은 관리자가 시트에 적은 이름 그대로, 시트에 처음 나온 순서대로 한 묶음씩 보여 줌
+      var by = {}, order = [];
+      res.rows.forEach(function (r) {
+        var g = String(r[0] || '').trim();
+        if (!g || !(r[1] || r[3])) return;
+        if (!by[g]) { by[g] = []; order.push(g); }
+        by[g].push(r);
       });
 
-      if (by['교역자']) {
-        html += section('교역자', '<div class="grid grid-4">' + by['교역자'].map(function (p) {
-          return '<div class="card person">' + avatar(p) +
-            '<div class="role">' + esc(p[2]) + '</div><h3>' + esc(p[1]) + (p[2] ? ' ' + esc(p[2]) : '') + '</h3><p>' + esc(p[3]) + '</p></div>';
-        }).join('') + '</div>', true);
-      }
-
-      ['장로·섬김이', '선교사'].forEach(function (g, i) {
-        if (!by[g]) return;
-        html += section(g === '선교사' ? '후원 선교사' : g, '<div class="grid grid-3">' + by[g].map(function (p) {
-          return '<div class="card"><h3>' + esc(p[1]) + '</h3><p>' + esc(p[3]) + '</p></div>';
-        }).join('') + '</div>', i === 1);
+      var html = '';
+      order.forEach(function (g, i) {
+        var list = by[g], alt = i % 2 === 1, inner;
+        if (g === '담임목사') {
+          // 담임목사: 사진과 소개가 큰 카드
+          inner = list.map(function (p) {
+            return '<div class="card pastor">' + avatar(p) +
+              '<div><div class="role">' + esc(p[2] || g) + '</div>' +
+              '<h3>' + esc(p[1]) + (p[2] ? ' ' + esc(p[2]) : '') + '</h3>' +
+              '<p class="bio">' + esc(p[3]) + '</p></div></div>';
+          }).join('');
+        } else if (list.some(function (p) { return p[2] || p[4]; })) {
+          // 직분이나 사진이 있는 묶음(교역자 등): 사진 카드 4칸
+          inner = '<div class="grid grid-4">' + list.map(function (p) {
+            return '<div class="card person">' + avatar(p) +
+              (p[2] ? '<div class="role">' + esc(p[2]) + '</div>' : '') +
+              '<h3>' + esc(p[1]) + (p[2] ? ' ' + esc(p[2]) : '') + '</h3><p>' + esc(p[3]) + '</p></div>';
+          }).join('') + '</div>';
+        } else {
+          // 이름과 소개만 있는 묶음(장로·선교사 등): 글 카드 3칸
+          inner = '<div class="grid grid-3">' + list.map(function (p) {
+            return '<div class="card"><h3>' + esc(p[1]) + '</h3><p>' + esc(p[3]) + '</p></div>';
+          }).join('') + '</div>';
+        }
+        html += section(g, inner, alt);
       });
 
       if (res.sample) html += '<div class="container" style="padding-bottom:32px">' + sampleNote('내용') + '</div>';
