@@ -89,7 +89,7 @@
     el.className = 'site-header';
     el.innerHTML =
       '<div class="container header-inner">' +
-        '<a class="logo" href="index.html"><img class="logo-mark" src="assets/logo.png" alt=""><span class="logo-text">' + esc(S.churchName) + '</span></a>' +
+        '<a class="logo" href="index.html"><img class="logo-mark" src="assets/logo.png" alt=""><span class="logo-text"><img class="logo-name" src="assets/logo_dongsan.png" alt="' + esc(S.churchName) + '"></span></a>' +
         '<nav class="nav" id="nav">' + links + '</nav>' +
       '</div>';
     // 휴대폰에서 메뉴 줄이 옆으로 넘칠 때 현재 페이지 메뉴가 보이도록
