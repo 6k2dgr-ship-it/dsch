@@ -1,9 +1,12 @@
 :root {
   /* 12-03 본문 색 정리: 상단(연초록→연노랑)·하단(연초록)과 어울리는 부드러운 초록 계열. 이전본 site_첫화면변경전_백업/본문색변경전_style.css */
   --bg: #ffffff;
-  --bg-soft: #f6faf1;      /* 번갈아 쓰는 섹션 배경 (아주 연한 초록빛 아이보리) */
+  --bg-soft: #f0f7fc;      /* 번갈아 쓰는 섹션 배경 (12-04 D안: 아주 연한 하늘) */
+  --sky-accent: #3f86b8;   /* 하늘색: 보조 버튼 테두리·'더 보기' (D안) */
+  --sky-ink: #1f5a85;      /* 하늘색 글자 (흰 바탕 대비 확보) */
+  --sky-soft: #e3f1fa;     /* 하늘색 버튼에 마우스 올렸을 때 */
   --navy: #3f6b4b;         /* (예전 남색) 진한 초록: 번호 등 */
-  --gold: #c9a44a;         /* 부드러운 금색: 번호·연혁 점 */
+  --gold: #c99a2e;         /* 금빛: 제목 위 선·번호·행사 표시 (D안) */
   --gold-soft: #fbf3e2;
   --gold-ink: #7a5714;     /* 금색 배경 위 글자 */
   --rose: #b4465a;         /* 성도 소식 등 */
@@ -147,25 +150,26 @@ a { color: var(--primary); }
 .btn:active { transform: scale(0.98); }
 .btn-primary { background: var(--primary); color: var(--white); }
 .btn-primary:hover { background: var(--primary-dark); }
-.btn-light { background: var(--white); color: var(--primary-dark); border-color: var(--primary); }
-.btn-light:hover { background: var(--bg-tint); }
-.btn-outline { border-color: var(--primary); color: var(--primary); background: transparent; }
-.btn-outline:hover { background: var(--bg-tint); }
+/* 보조 버튼은 하늘색 (주 버튼 .btn-primary는 초록) */
+.btn-light { background: var(--white); color: var(--sky-ink); border-color: var(--sky-accent); }
+.btn-light:hover { background: var(--sky-soft); }
+.btn-outline { border-color: var(--sky-accent); color: var(--sky-ink); background: transparent; }
+.btn-outline:hover { background: var(--sky-soft); }
 .btn-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 
 /* ---------- 섹션 ---------- */
-section.block { padding: 26px 0; }
+section.block { padding: 15px 0 10px; }   /* 12-04 앞 섹션 끝(아래 10px) + 다음 섹션 위 15px = 섹션과 다음 섹션 제목 사이 25px */
 section.block.alt { background: var(--bg-soft); }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
 .section-head h2 { margin: 0; font-size: clamp(18.4px, 2.45vw, 23px);   /* 12-03 15% 줄임 후 10% 더 줄임 (30px → 25.5px → 23px) */ color: var(--heading); letter-spacing: -0.02em; }
 .section-head h2 { position: relative; width: fit-content; line-height: 1.15; }
-.section-head h2::before { content: ''; display: block; width: 100%; height: 3px; border-radius: 1.5px; background: linear-gradient(90deg, #e3d54b, #4caf60); margin-bottom: 2px; }   /* 제목 위 선: 제목 글자 길이만큼, 제목과 2px 간격. 12-03 두께 4px→1/3→4px→3px, 색은 주보 표지의 노랑→초록 그라데이션(진하게) */
+.section-head h2::before { content: ''; display: block; width: 100%; height: 3px; border-radius: 1.5px; background: linear-gradient(90deg, #e2bb52, var(--gold)); margin-bottom: 2px; }   /* 제목 위 선: 제목 글자 길이만큼, 제목과 2px 간격. 12-03 두께 4px→1/3→4px→3px, 색은 주보 표지의 노랑→초록 그라데이션(진하게) */
 .section-head h2 .on-air { position: absolute; left: 100%; top: 50%; transform: translateY(calc(-50% + 3px)); white-space: nowrap; }   /* ON AIR는 선 길이에 포함하지 않음 */
-.section-head .more { font-weight: 700; text-decoration: none; }
+.section-head .more { font-weight: 700; text-decoration: none; font-size: 17px; color: var(--sky-accent); }   /* 12-04 더 보기·전체 보기·자세히: 18→17px, 연한 하늘색 */
 .lead { color: var(--muted); margin: -5px 0 10px; }
 
-.grid { display: grid; gap: 20px; }
+.grid { display: grid; gap: 10px; }   /* 12-04 박스 사이 10px 통일 (예전 20px) */
 .grid > * { min-width: 0; }   /* 긴 링크·표가 칸을 넘치지 않게 */
 .grid-2 { grid-template-columns: repeat(2, 1fr); }
 .grid-3 { grid-template-columns: repeat(3, 1fr); }
@@ -205,10 +209,11 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .video-row { gap: 10px; }
 .video-row.is-empty { grid-template-columns: 1fr; }
 .video-row.is-empty .video { aspect-ratio: auto; min-height: 160px; }
-.section-head.row-gap { margin-top: 28px; }
-.sermon-cap { margin: 6px 2px 0; font-size: 15px; line-height: 1.45; }
-.sermon-cap b { display: block; color: var(--heading); font-size: 16px; }
-.sermon-cap span { color: var(--muted); font-size: 14px; }
+.section-head.row-gap { margin-top: 25px; }   /* 한 섹션 안에서 줄과 다음 제목 사이도 25px */
+/* 영상 아래 한 줄: 예배 종류 · 설교 제목 · 설교자 (길면 … 으로 줄임, 마우스를 올리면 전체) */
+.video-cap { margin: 6px 2px 0; font-size: 15px; line-height: 1.45; color: var(--muted); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.video-cap b { color: var(--heading); }
+.video-cap.no-kind .cap-kind, .video-cap.no-text .cap-text { display: none; }   /* 길면 예배 종류부터, 그래도 길면 본문을 뺌 */
 .sermon-grid .sermon-sample { grid-column: 1 / -1; }
 .sermon-grid .yt-end-sub { display: none; }   /* 작은 칸에서는 설교 제목 줄 생략 */
 .sermon-grid .yt-end-btns .btn { min-height: 40px; padding: 0 14px; font-size: 15px; }
@@ -222,7 +227,7 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 /* 생중계 (방송 중일 때만 보임) */
 .live-wrap { margin-bottom: 10px; }
 .tabs + .live-wrap { margin-top: 2px; }
-.live-wrap + .section-head { margin-top: 24px; }   /* 버튼(또는 큰 화면)과 설교 시리즈 사이 */
+.live-wrap + .section-head { margin-top: 25px; }   /* 버튼(또는 큰 화면)과 설교 시리즈 사이 */
 .live-wrap + .grid { gap: 10px; }   /* 최근 설교·최근 찬양예배 사이 (휴대폰에서는 위아래 간격) */
 /* 확인하는 동안은 화면 밖에 둠 (display:none이면 유튜브 플레이어가 응답하지 않음) */
 .live-wrap.is-off { position: absolute; left: -10000px; top: 0; width: 640px; margin: 0; pointer-events: none; }
@@ -259,14 +264,14 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .tab {
-  min-height: 38px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--primary);   /* 12-03 버튼만 작게(48px→38px, 좌우 20→14px), 글자 17px 그대로 */
-  background: var(--white); color: var(--primary); font-size: 17px; font-weight: 700; cursor: pointer;
+  min-height: 38px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--sky-accent);   /* 12-03 버튼만 작게(48px→38px, 좌우 20→14px), 글자 17px 그대로 */
+  background: var(--white); color: var(--sky-ink); font-size: 17px; font-weight: 700; cursor: pointer;
   font-family: inherit;
 }
-.tab[aria-selected="true"] { background: var(--primary); color: var(--white); }
+.tab[aria-selected="true"] { background: var(--primary); border-color: var(--primary); color: var(--white); }
 
 /* ---------- 설교 다시보기 ---------- */
-.sermon-list { display: grid; gap: 12px; }
+.sermon-list { display: grid; gap: 10px; }
 .sermon-item {
   display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; align-items: center;
   width: 100%; text-align: left; cursor: pointer; font-family: inherit;
@@ -307,7 +312,7 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 }
 
 /* ---------- 소식 ---------- */
-.news-list { display: grid; gap: 14px; }
+.news-list { display: grid; gap: 10px; }
 .news-item {
   display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start;
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 22px;
@@ -349,7 +354,29 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .bulletin-pages .bulletin-date { margin: 0 0 8px; font-weight: 700; color: var(--heading); }
 .bulletin-pages img { display: block; width: 100%; height: auto; margin: 0 0 10px; box-shadow: var(--shadow); }
 .bulletin-pages a:last-child img { margin-bottom: 0; }
-.mission-letter + .mission-letter { margin-top: 28px; }   /* 선교사 소식: 편지 사이 간격 */
+/* 선교사 소식: 가정마다 박스, 소식지 1쪽을 작게. 누르면 .viewer로 모든 쪽을 크게 */
+.mission-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 900px) { .mission-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 400px) { .mission-card { padding: 10px 12px; } }
+.mission-card { display: flex; flex-direction: column; }
+.mission-card h3 { font-size: 18px; margin-bottom: 2px; }
+.mission-where { font-size: 15px; margin: 0 0 10px !important; }
+.mission-thumb {
+  display: block; width: 100%; margin-top: auto; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  background: var(--sky); cursor: pointer; font-family: inherit; text-align: center;
+}
+.mission-thumb img { display: block; width: 100%; aspect-ratio: 210 / 297; object-fit: cover; object-position: top; }
+.mission-thumb:hover { border-color: var(--primary); }
+.mission-meta { display: block; padding: 6px 8px; font-size: 13px; color: var(--primary-dark); background: var(--white); font-weight: 700; }
+.mission-thumb.is-empty { aspect-ratio: 210 / 297; display: grid; place-items: center; padding: 12px; font-size: 14px; color: var(--muted); cursor: default; }
+.mission-name { all: unset; cursor: pointer; display: block; width: 100%; }   /* 섬기는 분들 선교사 이름: 누르면 소식지 */
+.mission-name:hover, .mission-name:focus-visible { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+.mission-name:focus-visible { outline: 2px solid var(--sky-accent); outline-offset: 3px; border-radius: 4px; }
+.viewer { position: fixed; inset: 0; z-index: 1000; background: rgba(20, 30, 22, 0.88); display: flex; flex-direction: column; }
+.viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; color: #fff; font-weight: 700; }
+.viewer-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 28px; line-height: 1; cursor: pointer; }
+.viewer-body { flex: 1; overflow-y: auto; padding: 0 16px 24px; }
+.viewer-body img { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto 12px; background: #fff; }
 .map-box iframe { height: 380px; }
 .album-box iframe { height: 560px; }
 
@@ -360,6 +387,8 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
   background: var(--accent-soft); color: var(--accent); display: grid; place-items: center;
   font-size: 40px; font-weight: 800; object-fit: cover;
 }
+.avatar-person { overflow: hidden; }   /* 사진 없을 때 사람 모양 (원 가운데) */
+.avatar-person svg { width: 70%; height: 70%; fill: #a9cf97; }
 .role { color: var(--accent); font-weight: 700; font-size: 16px; margin-bottom: 4px; }
 .pastor { display: grid; grid-template-columns: 240px 1fr; gap: 36px; align-items: center; }
 .pastor .avatar { width: 220px; height: 220px; font-size: 64px; margin: 0; }
@@ -368,7 +397,7 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 @media (max-width: 720px) { .pastor { grid-template-columns: 1fr; text-align: center; } .pastor .avatar { margin: 0 auto; width: 180px; height: 180px; } }
 
 /* ---------- 단계 ---------- */
-.steps { counter-reset: step; display: grid; gap: 14px; padding: 0; margin: 0; list-style: none; }
+.steps { counter-reset: step; display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
 .steps li { position: relative; min-height: 50px; padding: 7px 20px 7px 72px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
 .steps li::before {
   counter-increment: step; content: counter(step);

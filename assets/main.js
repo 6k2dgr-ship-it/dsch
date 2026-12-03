@@ -196,21 +196,22 @@
         var mode = img.getAttribute('data-fallback');
         if (mode === 'hide') { (img.closest('.news-photo') || img).remove(); return; }
         var d = document.createElement('div');
-        d.className = img.className;
+        d.className = img.className + (mode === 'person' ? ' avatar-person' : '');
         d.setAttribute('aria-hidden', 'true');
-        d.textContent = mode;
+        if (mode === 'person') d.innerHTML = PERSON_SVG; else d.textContent = mode;
         img.replaceWith(d);
       }, { once: true });
     });
   }
 
   /* ---------- 섬기는 분들 (시트: 구분 | 이름 | 직분 | 소개 | 사진) ---------- */
+  // 사진이 없거나 안 열리면 사람 모양 그림 (머리 + 어깨)
+  var PERSON_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="33" r="16"/><path d="M20 82c0-17 13.5-28 30-28s30 11 30 28c0 2.2-1.8 4-4 4H24c-2.2 0-4-1.8-4-4z"/></svg>';   // 원 한가운데에 머리+어깨가 온전히 보이게
   function avatar(p, cls) {
     var src = photoSrc(p[4], 480);
-    var initial = (p[1] || '○').charAt(0);
     return src
-      ? '<img class="avatar' + (cls || '') + '" src="' + esc(src) + '" alt="' + esc(p[1]) + '" loading="lazy" referrerpolicy="no-referrer" data-fallback="' + esc(initial) + '">'
-      : '<div class="avatar' + (cls || '') + '" aria-hidden="true">' + esc(initial) + '</div>';
+      ? '<img class="avatar' + (cls || '') + '" src="' + esc(src) + '" alt="' + esc(p[1]) + '" loading="lazy" referrerpolicy="no-referrer" data-fallback="person">'
+      : '<div class="avatar avatar-person' + (cls || '') + '" aria-hidden="true">' + PERSON_SVG + '</div>';
   }
 
   function renderPeople() {
@@ -231,25 +232,26 @@
       var html = '';
       order.forEach(function (g, i) {
         var list = by[g], alt = i % 2 === 1, inner;
+        var mis = g.indexOf('선교사') >= 0;   // 선교사 카드: 이름을 누르면 최근 소식지 (linkMissionCards)
+        function mattr(p) { return mis ? ' data-mission="' + esc(p[1]) + '"' : ''; }
         if (g === '담임목사') {
           // 담임목사: 사진과 소개가 큰 카드
           inner = list.map(function (p) {
             return '<div class="card pastor">' + avatar(p) +
-              '<div><div class="role">' + esc(p[2] || g) + '</div>' +
+              '<div>' +   // 12-04 이름 위 직함 줄은 뺌 (직분은 이름 뒤에 붙음)
               '<h3>' + esc(p[1]) + (p[2] ? ' ' + esc(p[2]) : '') + '</h3>' +
               '<p class="bio">' + esc(p[3]) + '</p></div></div>';
           }).join('');
         } else if (list.some(function (p) { return p[2] || p[4]; })) {
           // 직분이나 사진이 있는 묶음(교역자 등): 사진 카드 4칸
           inner = '<div class="grid grid-4">' + list.map(function (p) {
-            return '<div class="card person">' + avatar(p) +
-              (p[2] ? '<div class="role">' + esc(p[2]) + '</div>' : '') +
-              '<h3>' + esc(p[1]) + (p[2] ? ' ' + esc(p[2]) : '') + '</h3><p>' + esc(p[3]) + '</p></div>';
+            return '<div class="card person"' + mattr(p) + '>' + avatar(p) +
+              '<h3>' + esc(p[1]) + (p[2] ? (mis ? '<br>' : ' ') + esc(p[2]) : '') + '</h3><p>' + esc(p[3]) + '</p></div>';   // 선교사는 이름 다음 줄에 직분
           }).join('') + '</div>';
         } else {
           // 이름과 소개만 있는 묶음(장로·선교사 등): 글 카드 3칸
           inner = '<div class="grid grid-3">' + list.map(function (p) {
-            return '<div class="card"><h3>' + esc(p[1]) + '</h3><p>' + esc(p[3]) + '</p></div>';
+            return '<div class="card"' + mattr(p) + '><h3>' + esc(p[1]) + '</h3><p>' + esc(p[3]) + '</p></div>';
           }).join('') + '</div>';
         }
         html += section(g, inner, alt);
@@ -258,6 +260,7 @@
       if (res.sample) html += '<div class="container" style="padding-bottom:32px">' + sampleNote('내용') + '</div>';
       root.innerHTML = html || '<section class="block"><div class="container"><p class="lead">등록된 내용이 없습니다.</p></div></section>';
       bindPhotoFallback(root);
+      linkMissionCards(root);
     }).catch(function () { loadError(root); });
 
     function section(title, inner, alt) {
@@ -310,6 +313,7 @@
 
   function setVideo(el, kind) {
     var src = ytSrc(kind);
+    if (src) src += (src.indexOf('?') >= 0 ? '&' : '?') + 'enablejsapi=1&origin=' + encodeURIComponent(location.origin);
     el.innerHTML = src
       ? '<iframe src="' + esc(src) + '" title="' + esc(YT_LABEL[kind]) + ' 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
       : placeholder(YT_LABEL[kind] + ' 영상 자리', '유튜브 채널을 연결하면 이곳에 자동으로 나타납니다.');
@@ -357,7 +361,8 @@
           date: r[0], title: r[1], text: r[2], preacher: r[3],
           id: youtubeId(r[4]),
           start: toSeconds(r[5]) || startFromLink(r[4]),
-          end: toSeconds(r[6])
+          end: toSeconds(r[6]),
+          kind: r[7] || '주일예배'      // H열 '예배'(주일예배·찬양예배·수요예배 등). 비면 주일예배
         };
       }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
       return { items: items, sample: res.sample };
@@ -472,6 +477,48 @@
     return [s.date, s.text, s.preacher].filter(Boolean).map(esc).join(' · ');
   }
 
+  /* ---------- 영상 아래 한 줄: 예배 종류 · 설교 제목 · 설교자 ----------
+   * 시트 '설교' 탭에 있는 영상이면 그 줄의 제목·설교자, 없으면 유튜브 영상 제목을 씀
+   */
+  // 예배 종류 · 설교제목(설교본문) · 설교자. 한 줄에 안 들어가면 fitCaption이 예배 종류 → 본문 순서로 뺌
+  function capHTML(kind, title, text, preacher) {
+    return (kind ? '<span class="cap-kind">' + esc(kind) + (title || preacher ? ' · ' : '') + '</span>' : '') +
+      (title ? '<b class="cap-title">' + esc(title) + '</b>' : '') +
+      (title && text ? '<span class="cap-text">(' + esc(text) + ')</span>' : '') +
+      (preacher ? '<span class="cap-who"> · ' + esc(preacher) + '</span>' : '');
+  }
+  function fitCaption(cap) {
+    cap.classList.remove('no-kind', 'no-text');
+    cap.title = cap.textContent;
+    if (cap.scrollWidth <= cap.clientWidth + 1) return;
+    if (cap.querySelector('.cap-title')) cap.classList.add('no-kind');
+    if (cap.scrollWidth > cap.clientWidth + 1) cap.classList.add('no-text');
+  }
+  function setCaption(cap, kind, title, text, preacher) {
+    cap.innerHTML = capHTML(kind, title, text, preacher);
+    fitCaption(cap);
+  }
+  var capResize;
+  window.addEventListener('resize', function () {
+    clearTimeout(capResize);
+    capResize = setTimeout(function () { document.querySelectorAll('.video-cap').forEach(fitCaption); }, 150);
+  });
+  function attachCaption(iframe, cap, kind) {
+    if (!iframe || !cap) return;
+    setCaption(cap, kind);
+    Promise.all([loadYouTubeApi(), sermonRows().catch(function () { return { items: [] }; })]).then(function (res) {
+      var items = res[1].items;
+      var p = new YT.Player(iframe, { events: { onReady: function () {
+        if (cap.getAttribute('data-cap-fixed')) return;
+        var d = (p.getVideoData && p.getVideoData()) || {};
+        if (!d.video_id) return;
+        var s = items.filter(function (x) { return x.id === d.video_id; })[0];
+        if (s) setCaption(cap, kind, s.title, s.text, s.preacher);
+        else setCaption(cap, kind, d.title);
+      } } });
+    }).catch(function () {});
+  }
+
   function renderSermons() {
     // 홈: 설교 탭에 내용이 있으면 '최근 주일예배' 자리에 최신 설교(설교 부분부터)
     var homeEl = document.querySelector('[data-latest-sermon]');
@@ -484,7 +531,7 @@
       if (homeEl && items.length && !res.sample) {
         playSermon(homeEl, items[0], false);
         var cap = document.querySelector('[data-latest-sermon-caption]');
-        if (cap) cap.innerHTML = '<b>최근 설교</b><br>' + esc(items[0].title) + '<br><span style="color:var(--muted);font-size:16px">' + sermonMeta(items[0]) + '</span>';
+        if (cap) { cap.setAttribute('data-cap-fixed', '1'); setCaption(cap, items[0].kind, items[0].title, items[0].text, items[0].preacher); }
       }
       if (!listEl) return;
       var section = listEl.closest('[data-sermon-section]');
@@ -641,9 +688,13 @@
       var list = (src.match(/[?&]list=([^&]+)/) || [])[1];
       var html = '';
       for (var i = 1; i <= count; i++) {
-        html += '<div class="video"><iframe src="' + esc('https://www.youtube.com/embed?listType=playlist&list=' + list + '&index=' + i) + '" title="' + esc(YT_LABEL[kind]) + ' 최근 영상 ' + i + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
+        html += '<div class="sermon-cell"><div class="video"><iframe src="' + esc('https://www.youtube.com/embed?listType=playlist&list=' + list + '&index=' + i + '&enablejsapi=1&origin=' + encodeURIComponent(location.origin)) + '" title="' + esc(YT_LABEL[kind]) + ' 최근 영상 ' + i + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
+          '<p class="video-cap"></p></div>';
       }
       row.innerHTML = html;
+      row.querySelectorAll('.sermon-cell').forEach(function (cell) {
+        attachCaption(cell.querySelector('iframe'), cell.querySelector('.video-cap'), YT_LABEL[kind]);
+      });
     });
   }
 
@@ -661,15 +712,19 @@
       }
       grid.innerHTML = items.map(function (s, i) {
         return '<div class="sermon-cell"><div class="video" data-sermon-cell="' + i + '"></div>' +
-          '<p class="sermon-cap"><b>' + esc(s.title) + '</b><span>' + sermonMeta(s) + '</span></p></div>';
+          '<p class="video-cap">' + capHTML(s.kind, s.title, s.text, s.preacher) + '</p></div>';
       }).join('') + (res.sample ? '<div class="sermon-sample">' + sampleNote('설교') + '</div>' : '');
       items.forEach(function (s, i) { playSermon(grid.querySelector('[data-sermon-cell="' + i + '"]'), s, false); });
+      grid.querySelectorAll('.video-cap').forEach(fitCaption);
     }).catch(function () { loadError(grid); });
   }
 
   function renderVideos() {
     document.querySelectorAll('[data-youtube]').forEach(function (el) {
-      setVideo(el, el.getAttribute('data-youtube'));
+      var kind = el.getAttribute('data-youtube');
+      setVideo(el, kind);
+      var cap = el.parentNode.querySelector('[data-yt-caption]');
+      if (cap) attachCaption(el.querySelector('iframe'), cap, YT_LABEL[kind]);
     });
     document.querySelectorAll('[data-video-tabs]').forEach(function (group) {
       var target = document.getElementById(group.getAttribute('data-video-tabs'));
@@ -727,32 +782,119 @@
   }
 
 
-  /* ---------- 선교사 소식 (시트 '선교사소식': 날짜 | 선교사 | 1쪽 | 2쪽 | 3쪽 | …) ----------
-   * 한 줄 = 선교 편지 한 통(A4 사진들). 최근 날짜부터 MISSION_COUNT통을, 쪽 순서대로 칸 폭에 꽉 차게 위아래로 보여 줌
+  /* 섬기는 분들의 선교사 카드: 소식지가 있으면 이름을 눌러 최근 소식지를 크게 (바깥을 누르면 닫힘) */
+  function latestLetter(rows, name) {
+    var key = firstName(name);
+    return key ? rows.filter(function (x) { return nameKey(x[1]).indexOf(key) >= 0; })[0] : null;
+  }
+  function linkMissionCards(root) {
+    var cards = root.querySelectorAll('[data-mission]');
+    if (!cards.length || !(S.sheets && S.sheets.missionNews)) return;
+    loadSheet('missionNews').then(function (res) {
+      var rows = res.rows.filter(function (r) { return r.slice(2).some(Boolean); })
+        .sort(function (a, b) { return String(b[0]).localeCompare(String(a[0])); });
+      cards.forEach(function (card) {
+        var name = card.getAttribute('data-mission');
+        var r = latestLetter(rows, name);
+        if (!r) return;
+        var pages = r.slice(2).map(function (v) { return photoSrc(v, 2000); }).filter(Boolean);
+        if (!pages.length) return;
+        var h = card.querySelector('h3');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mission-name';
+        btn.innerHTML = h.innerHTML;   // 12-04 '소식지 보기' 문구는 빼고 이름만 (누르면 열림)
+        btn.setAttribute('aria-label', name + ' 최근 소식지 크게 보기');
+        h.innerHTML = '';
+        h.appendChild(btn);
+        btn.addEventListener('click', function () {
+          openViewer(String(name).replace(/\s*선교사\s*$/, '') + ' 선교사 · ' + r[0], pages);
+        });
+      });
+    }).catch(function () {});
+  }
+
+  /* ---------- 선교사 소식 ----------
+   * 박스: 시트 '섬기는분들'에서 구분이 '선교사'인 가정마다 하나 (이름 · 소개=사역지)
+   * 소식: 시트 '선교사소식'(날짜 | 선교사 | 1쪽 | 2쪽 | …)에서 그 가정 이름이 들어간 가장 최근 줄
+   * 박스에는 1쪽을 작게, 누르면 모든 쪽을 크게 (openViewer)
    */
-  var MISSION_COUNT = 4;
+  function nameKey(v) { return String(v || '').replace(/선교사|\s/g, ''); }
+  function firstName(v) { return nameKey(String(v || '').split(/[\/,·&]/)[0]); }
   function renderMissionNews() {
     var boxes = document.querySelectorAll('[data-mission-news]');
     if (!boxes.length) return;
-    var empty = placeholder('선교사 소식 자리', '시트 ‘선교사소식’ 탭에 날짜·선교사·편지 사진 링크를 넣으면 이곳에 보입니다.');
-    if (!(S.sheets && S.sheets.missionNews)) { boxes.forEach(function (el) { el.innerHTML = empty; }); return; }
-    loadSheet('missionNews').then(function (res) {
-      var rows = res.rows.filter(function (r) { return r.slice(2).some(Boolean); })
-        .sort(function (a, b) { return String(b[0]).localeCompare(String(a[0])); })
-        .slice(0, MISSION_COUNT);
+    var letters = (S.sheets && S.sheets.missionNews) ? loadSheet('missionNews') : Promise.resolve({ rows: [] });
+    Promise.all([loadSheet('people'), letters]).then(function (res) {
+      // 섬기는분들: 구분이 비면 위 줄과 같은 구분
+      var last = '', families = [];
+      res[0].rows.forEach(function (r) {
+        var g = String(r[0] || '').trim() || last;
+        if (!(r[1] || r[3])) return;
+        last = g;
+        if (g.indexOf('선교사') >= 0) families.push({ name: r[1], where: r[3] });
+      });
+      var rows = res[1].rows.filter(function (r) { return r.slice(2).some(Boolean); })
+        .sort(function (a, b) { return String(b[0]).localeCompare(String(a[0])); });
+      // 섬기는분들에 선교사가 없으면 소식 시트의 이름으로 박스를 만듦
+      if (!families.length) {
+        rows.forEach(function (r) {
+          if (!families.some(function (f) { return firstName(f.name) === firstName(r[1]); })) families.push({ name: r[1], where: '' });
+        });
+      }
       boxes.forEach(function (el) {
-        if (!rows.length) { el.innerHTML = empty; return; }
-        el.innerHTML = rows.map(function (r) {
-          var title = [r[0], r[1]].filter(Boolean).join(' · ');
-          var pages = r.slice(2).map(function (v) { return photoSrc(v, 2000); }).filter(Boolean);
-          return '<div class="bulletin-pages mission-letter"><p class="bulletin-date">' + esc(title) + '</p>' +
-            pages.map(function (src, i) {
-              return '<a href="' + esc(src) + '" target="_blank" rel="noopener" title="크게 보기">' +
-                '<img src="' + esc(src) + '" alt="' + esc(title) + ' ' + (i + 1) + '쪽" loading="lazy" referrerpolicy="no-referrer"></a>';
-            }).join('') + '</div>';
+        if (!families.length) {
+          el.innerHTML = placeholder('선교사 소식 자리', '시트 ‘섬기는분들’에 선교사를, ‘선교사소식’ 탭에 소식지 사진 링크를 넣으면 이곳에 보입니다.');
+          return;
+        }
+        el.className = 'mission-grid';
+        el.innerHTML = families.map(function (f, i) {
+          var key = firstName(f.name);
+          var r = rows.filter(function (x) { return key && nameKey(x[1]).indexOf(key) >= 0; })[0];
+          var pages = r ? r.slice(2).map(function (v) { return photoSrc(v, 2000); }).filter(Boolean) : [];
+          var head = '<h3>' + esc(String(f.name).replace(/\s*선교사\s*$/, '')) + ' 선교사</h3>' +
+            (f.where ? '<p class="mission-where">' + esc(f.where) + '</p>' : '');
+          if (!pages.length) {
+            return '<div class="card mission-card">' + head + '<div class="mission-thumb is-empty">아직 올라온 소식이 없습니다</div></div>';
+          }
+          return '<div class="card mission-card">' + head +
+            '<button type="button" class="mission-thumb" data-mission-open="' + i + '" aria-label="' + esc(f.name) + ' 소식지 크게 보기">' +
+              '<img src="' + esc(pages[0]) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' +
+              '<span class="mission-meta">' + esc(r[0]) + ' 소식 · ' + pages.length + '쪽 · 크게 보기</span>' +
+            '</button></div>';
         }).join('');
+        el.querySelectorAll('[data-mission-open]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var f = families[+b.getAttribute('data-mission-open')];
+            var key = firstName(f.name);
+            var r = rows.filter(function (x) { return nameKey(x[1]).indexOf(key) >= 0; })[0];
+            openViewer(String(f.name).replace(/\s*선교사\s*$/, '') + ' 선교사 · ' + r[0],
+              r.slice(2).map(function (v) { return photoSrc(v, 2000); }).filter(Boolean));
+          });
+        });
       });
     }).catch(function () { boxes.forEach(loadError); });
+  }
+
+  /* 사진 여러 장을 화면 가득 위아래로 보여 주는 창 (닫기: × 버튼, 바깥 누르기, Esc) */
+  function openViewer(title, pages) {
+    var v = document.createElement('div');
+    v.className = 'viewer';
+    v.setAttribute('role', 'dialog');
+    v.setAttribute('aria-modal', 'true');
+    v.setAttribute('aria-label', title);
+    v.innerHTML = '<div class="viewer-bar"><span>' + esc(title) + '</span><button type="button" class="viewer-close" aria-label="닫기">×</button></div>' +
+      '<div class="viewer-body">' + pages.map(function (src, i) {
+        return '<img src="' + esc(src) + '" alt="' + esc(title) + ' ' + (i + 1) + '쪽" referrerpolicy="no-referrer">';
+      }).join('') + '</div>';
+    function close() { v.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    v.addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') close(); });   // 소식지 그림 말고 여백(위 막대 포함)을 누르면 닫힘
+    v.querySelector('.viewer-close').addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    document.body.appendChild(v);
+    v.querySelector('.viewer-close').focus();
   }
 
   /* ---------- 교회 앨범: 구글 드라이브 '앨범' 폴더의 사진을 바로 보여 줌 ---------- */
