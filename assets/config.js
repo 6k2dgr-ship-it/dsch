@@ -33,6 +33,8 @@ window.SITE = {
 
   // 구글 드라이브 '주보' 폴더 ID (폴더 주소 .../folders/여기부분)
   bulletinFolderId: '1hTSXC_Fg6naLwVcagRXI8BJ0_uqdhKHI',
+  // 구글 드라이브 '선교사 소식' 폴더 ID (공개: 링크가 있는 모든 사용자 보기). 선교 편지 A4 사진을 여기에 올림
+  missionFolderId: '1pgkBdbSckYnbnqZrkZYMAOZQXcKsiUzE',
 
   // 구글 드라이브 '홈페이지 사진' 폴더 ID — 공유: 링크가 있는 모든 사용자(뷰어)
   // 관리자 바로가기의 '사진 폴더 열기' 버튼에 쓰입니다.
@@ -61,7 +63,9 @@ window.SITE = {
     history: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=257917584',
     sermons: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=1147320852',
     // 주보: 날짜 | 1쪽 | 2쪽  (각 칸에 '교회 주보' 폴더에 올린 JPG의 공유 링크. 가장 최근 날짜 줄이 홈페이지에 보임)
-    bulletin: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=496960107'
+    bulletin: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=496960107',
+    // 선교사소식: 날짜 | 선교사 | 1쪽 | 2쪽 | 3쪽 | …  (A4 편지 한 통을 한 줄에, 쪽 순서대로 오른쪽 칸에 JPG 공유 링크. 쪽 수 제한 없음. 최근 4통이 소식·주보 페이지에 보임)
+    missionNews: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZHJe7WAmqKBXs1FUwlRUbhmFcFZ-h-MZOdfW-Ztl4sE1qfQwCcf3Yxy7g0Ma3k38VREI0gads2n8q/pub?single=true&output=csv&gid=1271216799'
   },
 
   // 관리자 바로가기(admin.html)에 쓰는 편집용 주소

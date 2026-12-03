@@ -120,7 +120,7 @@
       '<div class="container">' +
         '<div class="footer-inner">' +
           '<div>' +
-            '<div class="footer-name"><img class="logo-name" src="assets/logo_dongsan.png" alt="' + esc(S.churchName) + '"></div>' +
+            '<div class="footer-name"><span class="logo-sub">복의근원</span><img class="logo-name" src="assets/logo_dongsan.png" alt="' + esc(S.churchName) + '"></div>' +
             '<div>' + esc(S.address) + '</div>' +
             '<div>전화 ' + phoneLinks(S.phone) + (S.email ? ' · ' + esc(S.email) : '') + '</div>' +
           '</div>' +
@@ -218,10 +218,12 @@
     if (!root) return;
     loadSheet('people').then(function (res) {
       // 구분은 관리자가 시트에 적은 이름 그대로, 시트에 처음 나온 순서대로 한 묶음씩 보여 줌
-      var by = {}, order = [];
+      var by = {}, order = [], last = '';
       res.rows.forEach(function (r) {
-        var g = String(r[0] || '').trim();
+        // 구분 칸이 비어 있으면 바로 위 줄과 같은 구분으로 봄 (선교사 여러 가정을 이어서 적을 때 등)
+        var g = String(r[0] || '').trim() || last;
         if (!g || !(r[1] || r[3])) return;
+        last = g;
         if (!by[g]) { by[g] = []; order.push(g); }
         by[g].push(r);
       });
@@ -725,6 +727,34 @@
   }
 
 
+  /* ---------- 선교사 소식 (시트 '선교사소식': 날짜 | 선교사 | 1쪽 | 2쪽 | 3쪽 | …) ----------
+   * 한 줄 = 선교 편지 한 통(A4 사진들). 최근 날짜부터 MISSION_COUNT통을, 쪽 순서대로 칸 폭에 꽉 차게 위아래로 보여 줌
+   */
+  var MISSION_COUNT = 4;
+  function renderMissionNews() {
+    var boxes = document.querySelectorAll('[data-mission-news]');
+    if (!boxes.length) return;
+    var empty = placeholder('선교사 소식 자리', '시트 ‘선교사소식’ 탭에 날짜·선교사·편지 사진 링크를 넣으면 이곳에 보입니다.');
+    if (!(S.sheets && S.sheets.missionNews)) { boxes.forEach(function (el) { el.innerHTML = empty; }); return; }
+    loadSheet('missionNews').then(function (res) {
+      var rows = res.rows.filter(function (r) { return r.slice(2).some(Boolean); })
+        .sort(function (a, b) { return String(b[0]).localeCompare(String(a[0])); })
+        .slice(0, MISSION_COUNT);
+      boxes.forEach(function (el) {
+        if (!rows.length) { el.innerHTML = empty; return; }
+        el.innerHTML = rows.map(function (r) {
+          var title = [r[0], r[1]].filter(Boolean).join(' · ');
+          var pages = r.slice(2).map(function (v) { return photoSrc(v, 2000); }).filter(Boolean);
+          return '<div class="bulletin-pages mission-letter"><p class="bulletin-date">' + esc(title) + '</p>' +
+            pages.map(function (src, i) {
+              return '<a href="' + esc(src) + '" target="_blank" rel="noopener" title="크게 보기">' +
+                '<img src="' + esc(src) + '" alt="' + esc(title) + ' ' + (i + 1) + '쪽" loading="lazy" referrerpolicy="no-referrer"></a>';
+            }).join('') + '</div>';
+        }).join('');
+      });
+    }).catch(function () { boxes.forEach(loadError); });
+  }
+
   /* ---------- 교회 앨범: 구글 드라이브 '앨범' 폴더의 사진을 바로 보여 줌 ---------- */
   function renderAlbum() {
     document.querySelectorAll('[data-album]').forEach(function (el) {
@@ -745,6 +775,7 @@
     }
     switch (key) {
       case 'bulletinFolder': return bulletinUrl();
+      case 'missionFolder': return S.missionFolderId ? 'https://drive.google.com/drive/folders/' + encodeURIComponent(S.missionFolderId) : '';
       case 'photoFolder': return S.photoFolderId ? 'https://drive.google.com/drive/folders/' + encodeURIComponent(S.photoFolderId) : '';
       case 'sheetEdit': return safeUrl(S.admin && S.admin.sheetEditUrl);
       case 'formEdit': return safeUrl(S.admin && S.admin.formEditUrl);
@@ -821,6 +852,7 @@
     renderLive();
     renderSermons();
     renderBulletin();
+    renderMissionNews();
     renderAlbum();
     renderLinks();
   });
