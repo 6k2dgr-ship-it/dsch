@@ -229,19 +229,25 @@
         by[g].push(r);
       });
 
+      // 12-08 원로목사와 담임목사가 모두 있으면 한 줄에 나란히 (원로목사 왼쪽, 같은 큰 카드)
+      var pair = by['원로목사'] && by['담임목사'];
+      if (pair) order = order.filter(function (g) { return g !== '원로목사'; });
+
       var html = '';
       order.forEach(function (g, i) {
         var list = by[g], alt = i % 2 === 1, inner;
+        if (pair && g === '담임목사') {
+          html += '<section class="block' + (alt ? ' alt' : '') + '"><div class="container"><div class="pastor-pair">' +
+            ['원로목사', '담임목사'].map(function (k) {
+              return '<div><div class="section-head"><h2>' + k + '</h2></div>' + by[k].map(pastorCard).join('') + '</div>';
+            }).join('') + '</div></div></section>';
+          return;
+        }
         var mis = g.indexOf('선교사') >= 0;   // 선교사 카드: 이름을 누르면 최근 소식지 (linkMissionCards)
         function mattr(p) { return mis ? ' data-mission="' + esc(p[1]) + '"' : ''; }
-        if (g === '담임목사') {
-          // 담임목사: 사진과 소개가 큰 카드
-          inner = list.map(function (p) {
-            return '<div class="card pastor">' + avatar(p) +
-              '<div>' +   // 12-04 이름 위 직함 줄은 뺌 (직분은 이름 뒤에 붙음)
-              '<h3>' + esc(p[1]) + (p[2] ? ' ' + esc(p[2]) : '') + '</h3>' +
-              '<p class="bio">' + esc(p[3]) + '</p></div></div>';
-          }).join('');
+        if (g === '담임목사' || g === '원로목사') {
+          // 담임목사·원로목사: 사진과 소개가 큰 카드
+          inner = list.map(pastorCard).join('');
         } else if (list.some(function (p) { return p[2] || p[4]; })) {
           // 직분이나 사진이 있는 묶음(교역자 등): 사진 카드 4칸
           inner = '<div class="grid grid-4">' + list.map(function (p) {
@@ -263,6 +269,12 @@
       linkMissionCards(root);
     }).catch(function () { loadError(root); });
 
+    function pastorCard(p) {
+      return '<div class="card pastor">' + avatar(p) +
+        '<div>' +   // 12-04 이름 위 직함 줄은 뺌 (직분은 이름 뒤에 붙음)
+        '<h3>' + esc(p[1]) + (p[2] ? ' ' + esc(p[2]) : '') + '</h3>' +
+        '<p class="bio">' + esc(p[3]) + '</p></div></div>';
+    }
     function section(title, inner, alt) {
       return '<section class="block' + (alt ? ' alt' : '') + '"><div class="container">' +
         '<div class="section-head"><h2>' + esc(title) + '</h2></div>' + inner + '</div></section>';
