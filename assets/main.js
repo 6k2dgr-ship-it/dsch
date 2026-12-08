@@ -58,7 +58,8 @@
     var url = S.sheets && S.sheets[key];
     var p = !url
       ? Promise.resolve({ rows: (D[key] || []).slice(), sample: true })
-      : fetch(url, { cache: 'no-store' })
+      // 12-08 주소 끝에 매번 다른 값을 붙여 구글이 저장해 둔 옛 사본 대신 최신 시트를 받게 함
+      : fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' })
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
           .then(function (t) {
             var rows = parseCSV(t).slice(1).filter(function (r) {
