@@ -950,12 +950,44 @@
       }).join('') + '</div>';
     function close() { v.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); }
     function onKey(e) { if (e.key === 'Escape') close(); }
-    v.addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') close(); });   // 소식지 그림 말고 여백(위 막대 포함)을 누르면 닫힘
+    v.addEventListener('click', function (e) { if (e.target.tagName !== 'IMG' && e.target.tagName !== 'A') close(); });   // 소식지 그림 말고 여백(위 막대 포함)을 누르면 닫힘
     v.querySelector('.viewer-close').addEventListener('click', close);
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
     document.body.appendChild(v);
     v.querySelector('.viewer-close').focus();
+    // 12-08 드라이브 파일이 PDF면 그 칸을 드라이브 보기 창으로 바꿈 → 여러 쪽이 순서대로 위아래로 보임
+    v.querySelectorAll('.viewer-body img').forEach(function (img) {
+      var m = /[?&]id=([\w-]+)/.exec(img.getAttribute('src') || '');
+      if (!m || img.src.indexOf('drive.google.com/thumbnail') < 0) return;
+      var id = decodeURIComponent(m[1]);
+      isDrivePdf(id).then(function (pdf) {
+        if (!pdf || !img.parentNode) return;
+        var f = document.createElement('iframe');
+        f.className = 'viewer-pdf';
+        f.src = 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/preview';
+        f.title = img.alt;
+        f.setAttribute('allow', 'autoplay');
+        var a = document.createElement('a');   // 보기 창이 안 열릴 때를 위한 바로가기
+        a.className = 'viewer-pdf-link';
+        a.href = 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view';
+        a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = 'PDF가 안 보이면 드라이브에서 열기';
+        img.parentNode.insertBefore(a, img.nextSibling);
+        img.parentNode.replaceChild(f, img);
+      });
+    });
+  }
+  // 드라이브 보기 페이지에 적힌 파일 종류로 PDF인지 확인 (한 번 확인한 파일은 기억)
+  var pdfCheck = {};
+  function isDrivePdf(id) {
+    if (!pdfCheck[id]) {
+      pdfCheck[id] = fetch('https://drive.google.com/file/d/' + encodeURIComponent(id) + '/preview')
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (t) { return t.indexOf('application/pdf') >= 0; })
+        .catch(function () { return false; });
+    }
+    return pdfCheck[id];
   }
 
   /* ---------- 홈 아래 세 카드의 미리보기 그림 ----------
