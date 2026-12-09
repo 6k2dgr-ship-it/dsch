@@ -449,8 +449,8 @@
       return;
     }
     // 12-10 시작 시간만 있어도 플레이어로 재생해 정확한 초로 맞춤 (유튜브 start 값은 가까운 장면 경계로 몇 초 어긋날 수 있음)
-    if (s.start || s.end > s.start) { playWithFade(el, s, autoplay); return; }
-    plainSermon(el, s, autoplay);
+    // 12-10 모든 영상을 같은 플레이어로 재생 (시간 표시·시작/끝 시간 적용)
+    playWithFade(el, s, autoplay);
   }
 
   function plainSermon(el, s, autoplay) {
@@ -486,6 +486,7 @@
     el.innerHTML =
       '<div class="yt-slot"></div>' +
       '<div class="yt-veil" aria-hidden="true"></div>' +
+      '<div class="yt-clock" aria-hidden="true" hidden></div>' +
       '<div class="yt-endcard" hidden>' +
         '<p class="yt-end-title">설교가 끝났습니다</p>' +
         '<p class="yt-end-sub">' + esc(s.title) + '</p>' +
@@ -495,6 +496,7 @@
         '</div>' +
       '</div>';
     var slot = el.querySelector('.yt-slot'), veil = el.querySelector('.yt-veil'), card = el.querySelector('.yt-endcard');
+    var clock = el.querySelector('.yt-clock');
 
     loadYouTubeApi().then(function () {
       var timer = null, fading = false, done = false, baseVol = 100, aligned = !s.start;
@@ -514,6 +516,18 @@
       });
       var frame = player.getIframe && player.getIframe();
       if (frame) frame.title = s.title + ' 설교 영상';
+      // 12-10 재생 중 지금 시간 표시 (영상 전체 기준 시:분:초, 끝 시간이 있으면 함께)
+      var clockTimer = setInterval(function () {
+        var f = player.getIframe && player.getIframe();
+        if (!f || !document.body.contains(f)) { clearInterval(clockTimer); return; }
+        if (!player.getCurrentTime || !player.getPlayerState) return;
+        var st = player.getPlayerState();
+        if (st === -1 || st === 5) { clock.hidden = true; return; }   // 아직 재생 전
+        var now = Math.floor(player.getCurrentTime());
+        var tot = s.end > s.start ? s.end : Math.floor(player.getDuration ? player.getDuration() : 0);
+        clock.textContent = fmtTime(now) + (tot ? ' / ' + fmtTime(tot) : '');
+        clock.hidden = false;
+      }, 500);
 
       function setVeil(o) { veil.style.opacity = String(o); }
       function tick() {

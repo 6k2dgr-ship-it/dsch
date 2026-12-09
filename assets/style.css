@@ -532,3 +532,8 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .timer-btns .btn { min-height: 40px; padding: 8px 14px; font-size: 15px; }
 .timer-msg { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--bg-tint); color: var(--heading); font-weight: 600; font-size: 15px; }
 @media (max-width: 720px) { .timer-pick, .timer-fields { grid-template-columns: 1fr 1fr; } .timer-pick { grid-template-columns: 1fr; } }
+
+/* 12-10 재생 중 지금 시간 표시 (영상 오른쪽 위, 누르기는 통과) */
+.yt-clock { position: absolute; top: 8px; right: 8px; z-index: 3; pointer-events: none;
+  padding: 3px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1.3;
+  font-variant-numeric: tabular-nums; color: #fff; background: rgba(0, 0, 0, .55); }
