@@ -418,18 +418,28 @@
     return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0');
   }
 
+  // 12-10 시트를 예배별 탭 3개로 나눔: 탭이 곧 예배 종류 (H열 '예배'는 참고용)
+  var SERMON_TABS = [['sermons', 'worship'], ['praiseSermons', 'praiseWorship'], ['fridaySermons', 'friday']];
   function sermonRows() {
-    return loadSheet('sermons').then(function (res) {
-      var items = res.rows.filter(function (r) { return r[1] || youtubeId(r[4]); }).map(function (r) {
-        return {
-          date: r[0], title: r[1], text: r[2], preacher: r[3],
-          id: youtubeId(r[4]),
-          start: toSeconds(r[5]) || startFromLink(r[4]),
-          end: toSeconds(r[6]),
-          kind: r[7] || YT_LABEL.worship   // H열 '예배'(주일오전예배·주일오후찬양예배 등). 비면 주일오전예배
-        };
-      }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-      return { items: items, sample: res.sample };
+    return Promise.all(SERMON_TABS.map(function (t) {
+      return loadSheet(t[0]).then(function (res) { res.kind = YT_LABEL[t[1]]; return res; })
+        .catch(function () { return { rows: [], sample: false, kind: YT_LABEL[t[1]] }; });
+    })).then(function (all) {
+      var items = [];
+      all.forEach(function (res) {
+        if (res.sample) return;
+        res.rows.filter(function (r) { return r[1] || youtubeId(r[4]); }).forEach(function (r) {
+          items.push({
+            date: r[0], title: r[1], text: r[2], preacher: r[3],
+            id: youtubeId(r[4]),
+            start: toSeconds(r[5]) || startFromLink(r[4]),
+            end: toSeconds(r[6]),
+            kind: res.kind
+          });
+        });
+      });
+      items.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+      return { items: items, sample: all.every(function (r) { return r.sample; }) };
     });
   }
 
@@ -542,11 +552,18 @@
   }
 
   /* ---------- 영상 아래 한 줄: 예배 종류 · 설교 제목 · 설교자 ----------
-   * 시트 '설교' 탭에 있는 영상이면 그 줄의 제목·설교자, 없으면 유튜브 영상 제목을 씀
+   * 시트 예배별 탭(주일오전예배·주일오후찬양예배·금요심야기도회)에 있는 영상이면 그 줄의 제목·설교자, 없으면 유튜브 영상 제목을 씀
    */
   // 예배 종류 · 설교제목(설교본문) · 설교자. 한 줄에 안 들어가면 fitCaption이 예배 종류 → 본문 순서로 뺌
-  function capHTML(kind, title, text, preacher) {
-    return (kind ? '<span class="cap-kind">' + esc(kind) + (title || preacher ? ' · ' : '') + '</span>' : '') +
+  // 날짜 · 예배 종류 · 설교제목(설교본문) · 설교자. 한 줄에 안 들어가면 fitCaption이 예배 종류 → 본문 순서로 뺌 (날짜는 늘 보임)
+  function capDate(d) {
+    var m = String(d || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    return m ? m[1] + '.' + ('0' + m[2]).slice(-2) + '.' + ('0' + m[3]).slice(-2) : '';
+  }
+  function capHTML(kind, title, text, preacher, date) {
+    var d = capDate(date);
+    return (d ? '<span class="cap-date">' + esc(d) + '</span> ' : '') +
+      (kind ? '<span class="cap-kind">' + esc(kind) + (title || preacher ? ' · ' : '') + '</span>' : '') +
       (title ? '<b class="cap-title">' + esc(title) + '</b>' : '') +
       (title && text ? '<span class="cap-text">(' + esc(text) + ')</span>' : '') +
       (preacher ? '<span class="cap-who"> · ' + esc(preacher) + '</span>' : '');
@@ -558,8 +575,8 @@
     if (cap.querySelector('.cap-title')) cap.classList.add('no-kind');
     if (cap.scrollWidth > cap.clientWidth + 1) cap.classList.add('no-text');
   }
-  function setCaption(cap, kind, title, text, preacher) {
-    cap.innerHTML = capHTML(kind, title, text, preacher);
+  function setCaption(cap, kind, title, text, preacher, date) {
+    cap.innerHTML = capHTML(kind, title, text, preacher, date);
     fitCaption(cap);
   }
   var capResize;
@@ -577,7 +594,7 @@
         var d = (p.getVideoData && p.getVideoData()) || {};
         if (!d.video_id) return;
         var s = items.filter(function (x) { return x.id === d.video_id; })[0];
-        if (s) setCaption(cap, kind, s.title, s.text, s.preacher);
+        if (s && s.title) setCaption(cap, kind, s.title, s.text, s.preacher, s.date);
         else setCaption(cap, kind, d.title);
       } } });
     }).catch(function () {});
@@ -625,7 +642,7 @@
     return titleCache[id];
   }
   var sermonItemsP;
-  function sermonItems() {              // 시트 '설교' 탭 (예시 줄이면 빈 목록)
+  function sermonItems() {              // 시트 예배별 탭 3개 (예시 줄이면 빈 목록)
     if (!sermonItemsP) sermonItemsP = sermonRows().then(function (r) { return r.sample ? [] : r.items; }).catch(function () { return []; });
     return sermonItemsP;
   }
@@ -640,9 +657,9 @@
   function fillCaption(cap, kind, id, items) {
     if (!cap) return;
     var s = items.filter(function (x) { return x.id === id; })[0];
-    if (s && s.title) { setCaption(cap, kind, s.title, s.text, s.preacher); return; }
-    setCaption(cap, kind);
-    ytTitle(id).then(function (t) { if (t) setCaption(cap, kind, t); });
+    if (s && s.title) { setCaption(cap, kind, s.title, s.text, s.preacher, s.date); return; }
+    setCaption(cap, kind, '', '', '', s && s.date);
+    ytTitle(id).then(function (t) { if (t) setCaption(cap, kind, t); });   // 유튜브 제목에는 날짜가 들어 있음
   }
   // 재생목록의 n번째(0부터) 영상을 그림 칸으로. 시트에 시작·끝 시간이 있으면 누를 때 설교 부분만
   function faceFromPlaylist(el, cap, kind, list, n) {
@@ -658,7 +675,7 @@
     });
   }
 
-  /* 홈 주일오전예배 칸: '주일 오전예배' 재생목록의 최신 영상. 시트 '설교' 탭에 같은 영상 링크가 있으면
+  /* 홈 주일오전예배 칸: '주일 오전예배' 재생목록의 최신 영상. 시트 예배별 탭에 같은 영상 링크가 있으면
    * 누를 때 그 줄의 시작·끝 시간으로 설교 부분만 재생(끝 5초 페이드). 없으면 영상 처음부터. */
   function renderLatestWorship(homeEl, list) {
     var cap = document.querySelector('[data-latest-sermon-caption]');
@@ -669,7 +686,7 @@
 
   /* ---------- 관리자: 설교 시간 기록 도우미 (12-10) ----------
    * 재생목록의 최근 영상을 골라 보면서 '지금이 설교 시작/끝'을 누르면 시간이 적히고,
-   * '한 줄 복사'를 눌러 시트 '설교' 탭 맨 아래 빈 줄 A칸에 붙여 넣으면 됨.
+   * '한 줄 복사'를 눌러 시트의 그 예배 탭 맨 아래 빈 줄 A칸에 붙여 넣으면 됨.
    * 그 뒤로 홈·설교·영상의 그 영상 칸은 설교 부분만 재생(생중계 제외).
    */
   var TIMER_LISTS = ['worship', 'praiseWorship', 'friday'];
@@ -757,7 +774,7 @@
       if (en && en <= st) { say('끝 시간이 시작 시간보다 뒤여야 합니다.'); return; }
       var row = [f.date.value, f.title.value, f.text.value, f.preacher.value, 'https://youtu.be/' + curId,
         hms(st), en ? hms(en) : '', f.kind.value].map(function (v) { return String(v).replace(/[\t\n]/g, ' '); }).join('\t');
-      function ok() { say('복사했습니다. 시트 ‘설교’ 탭 맨 아래 빈 줄의 A칸을 누르고 붙여 넣기(⌘V 또는 Ctrl+V) 하세요.'); }
+      function ok() { say('복사했습니다. 시트 ‘' + f.kind.value + '’ 탭 맨 아래 빈 줄의 A칸을 누르고 붙여 넣기(⌘V 또는 Ctrl+V) 하세요. 이미 그 영상 줄이 있으면 그 줄의 시작·끝 칸만 고치세요.'); }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(row).then(ok, fallback); else fallback();
       function fallback() {
         var ta = document.createElement('textarea'); ta.value = row; document.body.appendChild(ta); ta.select();
@@ -782,7 +799,7 @@
       } else if (homeEl && items.length && !res.sample) {
         playSermon(homeEl, items[0], false);
         var cap = document.querySelector('[data-latest-sermon-caption]');
-        if (cap) { cap.setAttribute('data-cap-fixed', '1'); setCaption(cap, items[0].kind, items[0].title, items[0].text, items[0].preacher); }
+        if (cap) { cap.setAttribute('data-cap-fixed', '1'); setCaption(cap, items[0].kind, items[0].title, items[0].text, items[0].preacher, items[0].date); }
       }
       if (!listEl) return;
       var section = listEl.closest('[data-sermon-section]');
@@ -978,7 +995,7 @@
       }
       grid.innerHTML = items.map(function (s, i) {
         return '<div class="sermon-cell"><div class="video" data-sermon-cell="' + i + '"></div>' +
-          '<p class="video-cap">' + capHTML(s.kind, s.title, s.text, s.preacher) + '</p></div>';
+          '<p class="video-cap">' + capHTML(s.kind, s.title, s.text, s.preacher, s.date) + '</p></div>';
       }).join('') + (res.sample ? '<div class="sermon-sample">' + sampleNote('설교') + '</div>' : '');
       items.forEach(function (s, i) { playSermon(grid.querySelector('[data-sermon-cell="' + i + '"]'), s, false); });
       grid.querySelectorAll('.video-cap').forEach(fitCaption);

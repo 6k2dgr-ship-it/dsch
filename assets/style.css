@@ -240,6 +240,7 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 /* 영상 아래 한 줄: 예배 종류 · 설교 제목 · 설교자 (길면 … 으로 줄임, 마우스를 올리면 전체) */
 .video-cap { margin: 6px 2px 0; font-size: 15px; line-height: 1.45; color: var(--muted); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .video-cap b { color: var(--heading); }
+.video-cap .cap-date { color: var(--sky-ink); font-weight: 700; }   /* 12-10 날짜는 늘 보임 */
 .video-cap.no-kind .cap-kind, .video-cap.no-text .cap-text { display: none; }   /* 길면 예배 종류부터, 그래도 길면 본문을 뺌 */
 .sermon-grid .sermon-sample { grid-column: 1 / -1; }
 .sermon-grid .yt-end-sub { display: none; }   /* 작은 칸에서는 설교 제목 줄 생략 */
