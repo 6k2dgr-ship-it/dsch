@@ -518,3 +518,16 @@ a.card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .greeting-sign { text-align: right; color: var(--ink); margin: 18px 0 6px; }
 
 .viewer-pdf-link { display: block; max-width: 900px; margin: 0 auto 14px; text-align: right; color: #fff; font-size: 14px; opacity: 0.85; }
+
+/* 관리자: 설교 시간 기록 도우미 (12-10) */
+.timer-card { display: flex; flex-direction: column; gap: 12px; }
+.timer-pick, .timer-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.timer-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.timer-fields .wide { grid-column: span 2; }
+.timer-card label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; color: var(--heading); }
+.timer-card select, .timer-card input { font: inherit; font-weight: 400; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); min-width: 0; }
+.timer-video { max-width: 760px; width: 100%; }
+.timer-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.timer-btns .btn { min-height: 40px; padding: 8px 14px; font-size: 15px; }
+.timer-msg { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--bg-tint); color: var(--heading); font-weight: 600; font-size: 15px; }
+@media (max-width: 720px) { .timer-pick, .timer-fields { grid-template-columns: 1fr 1fr; } .timer-pick { grid-template-columns: 1fr; } }

@@ -7,9 +7,9 @@
   <title>관리자 바로가기 | 동산교회</title>
   <link rel="icon" href="assets/logo.png?v=2">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=20261210c">
-  <script src="assets/config.js?v=20261210c"></script>
-  <script src="assets/main.js?v=20261210c"></script>
+  <link rel="stylesheet" href="assets/style.css?v=20261210d">
+  <script src="assets/config.js?v=20261210d"></script>
+  <script src="assets/main.js?v=20261210d"></script>
 </head>
 <body>
   <header id="site-header"></header>
@@ -97,10 +97,9 @@
             <h3>설교 영상 올리기</h3>
             <ol>
               <li>주일 오전예배 영상은 재생목록 <b>‘주일 오전예배’</b>에 넣기 → 홈 ‘금주 예배’에 <b>맨 위(최신) 영상</b>이 자동으로 나옴</li>
-              <li>매주 시트 <b>‘설교’</b> 탭에 그 영상 링크와 <b>설교 시작·끝 시간</b>을 한 줄 적으면 홈에서 <b>설교 부분만</b> 재생됨 (안 적으면 예배 처음부터)</li>
-              <li>자세한 방법은 아래 <b>두 방법</b> 참고 (주마다 바꿔도 됩니다)</li>
+              <li>영상을 올린 뒤 아래 <b>설교 시간 기록 도우미</b>로 설교 시작·끝을 표시하고 시트 ‘설교’ 탭에 붙여 넣으면, 홈페이지의 모든 영상 칸(생중계 제외)에서 <b>설교 부분만</b> 재생됨 (안 적으면 예배 처음부터)</li>
             </ol>
-            <a class="btn btn-outline" href="#sermon-methods">두 가지 방법 보기</a>
+            <a class="btn btn-outline" href="#sermon-timer">설교 시간 기록 도우미</a>
             <a class="btn btn-primary" data-link="youtubeStudio">유튜브 스튜디오 열기</a>
           </div>
 
@@ -132,6 +131,47 @@
         <div class="notice mt-24">
           <b>🛠️ 그 밖의 수정 요청</b> — 인사말, 대표 사진, 디자인, 주소·전화번호 변경 등은 제작자에게 문자·카카오톡·이메일로 요청해 주세요.
           유지보수 기간 중 월 2건, 3영업일 안에 처리합니다.
+        </div>
+      </div>
+    </section>
+
+    <section class="block anchor" id="sermon-timer">
+      <div class="container">
+        <div class="section-head"><h2>설교 시간 기록 도우미</h2></div>
+        <p class="lead">영상을 올린 뒤 여기서 설교 시작·끝을 표시하면, 홈페이지의 그 영상은 <b>설교 부분만</b> 재생됩니다(생중계 제외).</p>
+        <div class="card timer-card" data-sermon-timer>
+          <div class="timer-pick">
+            <label>① 영상 고르기
+              <select data-t-video><option value="">불러오는 중…</option></select>
+            </label>
+            <label>또는 영상 링크 붙여 넣기
+              <input type="url" data-t-link placeholder="https://youtu.be/…">
+            </label>
+          </div>
+          <div class="video timer-video" data-t-player><div class="placeholder"><div><strong>영상 자리</strong>위에서 영상을 고르면 여기서 재생됩니다.</div></div></div>
+          <div class="timer-btns">
+            <button type="button" class="btn btn-outline" data-t-seek="-10">◀ 10초</button>
+            <button type="button" class="btn btn-outline" data-t-seek="10">10초 ▶</button>
+            <button type="button" class="btn btn-primary" data-t-mark-start>② 지금이 설교 시작</button>
+            <button type="button" class="btn btn-primary" data-t-mark-end>③ 지금이 설교 끝</button>
+          </div>
+          <div class="timer-fields">
+            <label>설교 시작<input data-t-start placeholder="예: 42:10"></label>
+            <label>설교 끝<input data-t-end placeholder="예: 1:22:10"></label>
+            <label>예배<input data-t-kind placeholder="주일오전예배"></label>
+            <label>날짜<input data-t-date placeholder="2026-12-06"></label>
+            <label class="wide">설교 제목 (선택)<input data-t-title placeholder="비우면 유튜브 제목이 보입니다"></label>
+            <label>본문 (선택)<input data-t-text placeholder="로마서 7:21-8:2"></label>
+            <label>설교자 (선택)<input data-t-preacher placeholder="이성덕 목사"></label>
+          </div>
+          <div class="timer-btns">
+            <button type="button" class="btn btn-outline" data-t-seek="start">시작 지점 확인</button>
+            <button type="button" class="btn btn-outline" data-t-seek="end">끝 10초 전 확인</button>
+            <button type="button" class="btn btn-primary" data-t-copy>④ 시트에 붙일 한 줄 복사</button>
+            <a class="btn btn-outline" data-link="sheetEdit">⑤ 홈페이지 시트 열기</a>
+          </div>
+          <p class="timer-msg" data-t-msg aria-live="polite">영상을 고르면 시작합니다. ✓ 표시는 이미 기록된 영상입니다.</p>
+          <p class="sample-note">복사한 한 줄은 시트 <b>‘설교’</b> 탭 맨 아래 빈 줄의 <b>A칸</b>을 누르고 붙여 넣으면 날짜·제목·본문·설교자·영상 링크·시작·끝·예배 칸에 나뉘어 들어갑니다. 시간은 칸에서 직접 고쳐도 됩니다.</p>
         </div>
       </div>
     </section>

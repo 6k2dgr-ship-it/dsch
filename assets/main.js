@@ -417,7 +417,7 @@
 
   function sermonRows() {
     return loadSheet('sermons').then(function (res) {
-      var items = res.rows.filter(function (r) { return r[1]; }).map(function (r) {
+      var items = res.rows.filter(function (r) { return r[1] || youtubeId(r[4]); }).map(function (r) {
         return {
           date: r[0], title: r[1], text: r[2], preacher: r[3],
           id: youtubeId(r[4]),
@@ -637,7 +637,7 @@
   function fillCaption(cap, kind, id, items) {
     if (!cap) return;
     var s = items.filter(function (x) { return x.id === id; })[0];
-    if (s) { setCaption(cap, kind, s.title, s.text, s.preacher); return; }
+    if (s && s.title) { setCaption(cap, kind, s.title, s.text, s.preacher); return; }
     setCaption(cap, kind);
     ytTitle(id).then(function (t) { if (t) setCaption(cap, kind, t); });
   }
@@ -661,6 +661,102 @@
     var cap = document.querySelector('[data-latest-sermon-caption]');
     faceFromPlaylist(homeEl, cap, 'worship', list, 0).then(function (ok) {
       if (!ok) setVideo(homeEl, 'worship');
+    });
+  }
+
+  /* ---------- 관리자: 설교 시간 기록 도우미 (12-10) ----------
+   * 재생목록의 최근 영상을 골라 보면서 '지금이 설교 시작/끝'을 누르면 시간이 적히고,
+   * '한 줄 복사'를 눌러 시트 '설교' 탭 맨 아래 빈 줄 A칸에 붙여 넣으면 됨.
+   * 그 뒤로 홈·설교·영상의 그 영상 칸은 설교 부분만 재생(생중계 제외).
+   */
+  var TIMER_LISTS = ['worship', 'praiseWorship', 'friday'];
+  function dateFromTitle(t) {
+    var m = String(t || '').match(/(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})/);
+    return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : '';
+  }
+  function renderSermonTimer() {
+    var box = document.querySelector('[data-sermon-timer]');
+    if (!box) return;
+    var sel = box.querySelector('[data-t-video]'), link = box.querySelector('[data-t-link]');
+    var stage = box.querySelector('[data-t-player]'), msg = box.querySelector('[data-t-msg]');
+    var f = {}; ['date', 'title', 'text', 'preacher', 'start', 'end', 'kind'].forEach(function (k) { f[k] = box.querySelector('[data-t-' + k + ']'); });
+    var player = null, curId = '', items = [];
+    function say(t) { msg.textContent = t; }
+
+    function load(id, kind, title) {
+      curId = id;
+      var s = items.filter(function (x) { return x.id === id; })[0];
+      f.kind.value = (s && s.kind) || YT_LABEL[kind] || f.kind.value || YT_LABEL.worship;
+      f.date.value = (s && s.date) || dateFromTitle(title) || '';
+      f.title.value = (s && s.title) || ''; f.text.value = (s && s.text) || ''; f.preacher.value = (s && s.preacher) || '';
+      f.start.value = s && s.start ? fmtTime(s.start) : ''; f.end.value = s && s.end ? fmtTime(s.end) : '';
+      say(s ? '이미 시트에 기록된 영상입니다. 고치려면 시트의 그 줄을 고치세요.' : '영상을 보며 설교가 시작하는 곳에서 ‘지금이 설교 시작’을 누르세요.');
+      stage.innerHTML = '<div></div>';
+      loadYouTubeApi().then(function () {
+        player = new YT.Player(stage.firstChild, { videoId: id, playerVars: { rel: 0, playsinline: 1, start: s && s.start ? s.start : 0 } });
+      });
+    }
+    Promise.all([sermonItems()].concat(TIMER_LISTS.map(function (k) {
+      var pl = S.youtube && S.youtube.playlists && S.youtube.playlists[k];
+      return pl ? playlistIds(pl).then(function (ids) { return { kind: k, ids: ids.slice(0, 8) }; }) : { kind: k, ids: [] };
+    }))).then(function (res) {
+      items = res[0];
+      var groups = res.slice(1).filter(function (g) { return g.ids.length; });
+      return Promise.all(groups.map(function (g) {
+        return Promise.all(g.ids.map(ytTitle)).then(function (titles) {
+          return '<optgroup label="' + esc(YT_LABEL[g.kind]) + '">' + g.ids.map(function (id, i) {
+            var done = items.some(function (x) { return x.id === id && x.start; });
+            return '<option value="' + esc(id) + '" data-kind="' + g.kind + '" data-title="' + esc(titles[i]) + '">' + (done ? '✓ ' : '') + esc(titles[i] || id) + '</option>';
+          }).join('') + '</optgroup>';
+        });
+      }));
+    }).then(function (opts) {
+      sel.innerHTML = '<option value="">— 영상을 고르세요 (✓ = 이미 기록됨) —</option>' + opts.join('');
+    });
+
+    sel.addEventListener('change', function () {
+      var o = sel.selectedOptions[0];
+      if (!o || !o.value) return;
+      link.value = '';
+      load(o.value, o.getAttribute('data-kind'), o.getAttribute('data-title'));
+    });
+    link.addEventListener('change', function () {
+      var id = youtubeId(link.value);
+      if (!id) { say('유튜브 영상 링크를 확인해 주세요.'); return; }
+      sel.value = '';
+      ytTitle(id).then(function (t) { load(id, '', t); });
+    });
+    function now() { return player && player.getCurrentTime ? Math.floor(player.getCurrentTime()) : 0; }
+    box.querySelector('[data-t-mark-start]').addEventListener('click', function () {
+      if (!curId) { say('먼저 영상을 고르세요.'); return; }
+      f.start.value = fmtTime(now()); say('시작 ' + f.start.value + ' 기록. 설교가 끝나는 곳에서 ‘지금이 설교 끝’을 누르세요.');
+    });
+    box.querySelector('[data-t-mark-end]').addEventListener('click', function () {
+      if (!curId) { say('먼저 영상을 고르세요.'); return; }
+      f.end.value = fmtTime(now()); say('끝 ' + f.end.value + ' 기록. 아래 ‘시트에 붙일 한 줄 복사’를 누르세요.');
+    });
+    box.querySelectorAll('[data-t-seek]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!player || !player.seekTo) return;
+        var v = b.getAttribute('data-t-seek');
+        var to = v === 'start' ? toSeconds(f.start.value) : v === 'end' ? Math.max(0, toSeconds(f.end.value) - 10) : now() + (+v);
+        player.seekTo(Math.max(0, to), true); player.playVideo();
+      });
+    });
+    box.querySelector('[data-t-copy]').addEventListener('click', function () {
+      if (!curId) { say('먼저 영상을 고르세요.'); return; }
+      var st = toSeconds(f.start.value), en = toSeconds(f.end.value);
+      if (!st) { say('설교 시작 시간을 먼저 기록하세요.'); return; }
+      if (en && en <= st) { say('끝 시간이 시작 시간보다 뒤여야 합니다.'); return; }
+      var row = [f.date.value, f.title.value, f.text.value, f.preacher.value, 'https://youtu.be/' + curId,
+        fmtTime(st), en ? fmtTime(en) : '', f.kind.value].map(function (v) { return String(v).replace(/[\t\n]/g, ' '); }).join('\t');
+      function ok() { say('복사했습니다. 시트 ‘설교’ 탭 맨 아래 빈 줄의 A칸을 누르고 붙여 넣기(⌘V 또는 Ctrl+V) 하세요.'); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(row).then(ok, fallback); else fallback();
+      function fallback() {
+        var ta = document.createElement('textarea'); ta.value = row; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { say('복사가 안 되면 이 글을 직접 복사하세요: ' + row); }
+        ta.remove();
+      }
     });
   }
 
@@ -908,7 +1004,18 @@
           tabs.forEach(function (o) { o.setAttribute('aria-selected', o === t ? 'true' : 'false'); });
           var lw = target.closest('[data-live-wrap]');   // 숨겨 둔 큰 화면이면 버튼을 누를 때 나타남
           if (lw) { lw.classList.remove('is-off'); lw.removeAttribute('aria-hidden'); }
-          setVideo(target, t.getAttribute('data-kind'));
+          var tk = t.getAttribute('data-kind');
+          var tpl = tk !== 'live' && S.youtube && S.youtube.playlists && S.youtube.playlists[tk];
+          if (tpl) {                     // 12-10 재생목록 최신 영상을 설교 부분만 (시트에 시간이 있으면)
+            target.innerHTML = '';
+            Promise.all([playlistIds(tpl), sermonItems()]).then(function (res) {
+              if (t.getAttribute('aria-selected') !== 'true') return;   // 그사이 다른 버튼을 눌렀으면 그만
+              var id = res[0][0];
+              if (!id) { setVideo(target, tk); return; }
+              var s = res[1].filter(function (x) { return x.id === id; })[0] || { id: id, start: 0, end: 0 };
+              playSermon(target, s, true);
+            });
+          } else setVideo(target, tk);
           if (history.replaceState) history.replaceState(null, '', '#' + t.getAttribute('data-kind'));
         });
       });
@@ -1229,6 +1336,7 @@
     renderSermonGrid();
     renderLive();
     renderSermons();
+    renderSermonTimer();
     renderBulletin();
     renderMissionNews();
     renderCardThumbs();
