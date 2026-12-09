@@ -398,7 +398,10 @@
     if (!v) return 0;
     if (/^\d+$/.test(v)) return parseInt(v, 10);
     if (/^\d+(:\d{1,2}){1,2}$/.test(v)) {
-      return v.split(':').reduce(function (acc, n) { return acc * 60 + parseInt(n, 10); }, 0);
+      var parts = v.split(':').map(function (n) { return parseInt(n, 10); });
+      // 시트가 '42:10'을 42시간 10분('42:10:00')으로 바꾼 경우: 예배 영상은 4시간을 넘지 않으므로 분:초로 봄
+      if (parts.length === 3 && parts[0] >= 4 && parts[2] === 0) parts = [parts[0], parts[1]];
+      return parts.reduce(function (acc, n) { return acc * 60 + n; }, 0);
     }
     var h = v.match(/(\d+)\s*(?:시간|h)/i), mi = v.match(/(\d+)\s*(?:분|m(?!s))/i), s = v.match(/(\d+)\s*(?:초|s)/i);
     if (h || mi || s) return (h ? +h[1] * 3600 : 0) + (mi ? +mi[1] * 60 : 0) + (s ? +s[1] : 0);
@@ -674,6 +677,10 @@
     var m = String(t || '').match(/(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})/);
     return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : '';
   }
+  function hms(sec) {                   // 시트용 0:42:10 (42:10은 시트가 42시간으로 바꿈)
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
+    return h + ':' + ('0' + m).slice(-2) + ':' + ('0' + x).slice(-2);
+  }
   function renderSermonTimer() {
     var box = document.querySelector('[data-sermon-timer]');
     if (!box) return;
@@ -749,7 +756,7 @@
       if (!st) { say('설교 시작 시간을 먼저 기록하세요.'); return; }
       if (en && en <= st) { say('끝 시간이 시작 시간보다 뒤여야 합니다.'); return; }
       var row = [f.date.value, f.title.value, f.text.value, f.preacher.value, 'https://youtu.be/' + curId,
-        fmtTime(st), en ? fmtTime(en) : '', f.kind.value].map(function (v) { return String(v).replace(/[\t\n]/g, ' '); }).join('\t');
+        hms(st), en ? hms(en) : '', f.kind.value].map(function (v) { return String(v).replace(/[\t\n]/g, ' '); }).join('\t');
       function ok() { say('복사했습니다. 시트 ‘설교’ 탭 맨 아래 빈 줄의 A칸을 누르고 붙여 넣기(⌘V 또는 Ctrl+V) 하세요.'); }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(row).then(ok, fallback); else fallback();
       function fallback() {
