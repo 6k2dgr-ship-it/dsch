@@ -448,7 +448,8 @@
       el.innerHTML = placeholder(s.title, '시트에 유튜브 영상 링크를 넣으면 이곳에서 재생됩니다.');
       return;
     }
-    if (s.end > s.start) { playWithFade(el, s, autoplay); return; }
+    // 12-10 시작 시간만 있어도 플레이어로 재생해 정확한 초로 맞춤 (유튜브 start 값은 가까운 장면 경계로 몇 초 어긋날 수 있음)
+    if (s.start || s.end > s.start) { playWithFade(el, s, autoplay); return; }
     plainSermon(el, s, autoplay);
   }
 
@@ -496,13 +497,17 @@
     var slot = el.querySelector('.yt-slot'), veil = el.querySelector('.yt-veil'), card = el.querySelector('.yt-endcard');
 
     loadYouTubeApi().then(function () {
-      var timer = null, fading = false, done = false, baseVol = 100;
+      var timer = null, fading = false, done = false, baseVol = 100, aligned = !s.start;
       var player = new window.YT.Player(slot, {
         videoId: s.id,
         playerVars: { start: s.start || 0, rel: 0, playsinline: 1, autoplay: autoplay ? 1 : 0 },
         events: {
           onStateChange: function (e) {
-            if (e.data === window.YT.PlayerState.PLAYING) { if (!timer) timer = setInterval(tick, 200); }
+            if (e.data === window.YT.PlayerState.PLAYING) {
+              // 처음 재생될 때 시작 시간과 1초 넘게 다르면 정확히 그 초로 옮김
+              if (!aligned) { aligned = true; if (Math.abs(player.getCurrentTime() - s.start) > 1) player.seekTo(s.start, true); }
+              if (!timer) timer = setInterval(tick, 200);
+            }
             else if (timer && e.data !== window.YT.PlayerState.BUFFERING) { clearInterval(timer); timer = null; }
           }
         }
@@ -515,7 +520,7 @@
         // 다른 영상으로 바뀌어 이 플레이어가 화면에서 사라졌으면 감시 중지
         var f = player.getIframe && player.getIframe();
         if (!f || !document.body.contains(f)) { clearInterval(timer); timer = null; return; }
-        if (done) return;
+        if (done || !(s.end > s.start)) return;   // 끝 시간이 없으면 영상 끝까지
         var left = s.end - player.getCurrentTime();
         if (left <= 0) { finish(); return; }
         if (left <= FADE_SEC) {
