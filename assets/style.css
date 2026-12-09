@@ -162,7 +162,7 @@ a { color: var(--primary); }
 section.block { padding: 15px 0 10px; }   /* 12-04 앞 섹션 끝(아래 10px) + 다음 섹션 위 15px = 섹션과 다음 섹션 제목 사이 25px */
 section.block.alt { background: var(--bg-soft); }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
-.section-head h2 { margin: 0; font-size: clamp(18.4px, 2.45vw, 23px);   /* 12-03 15% 줄임 후 10% 더 줄임 (30px → 25.5px → 23px) */ color: var(--heading); letter-spacing: -0.02em; }
+.section-head h2 { margin: 0; font-size: clamp(16.4px, 2.24vw, 21px);   /* 12-10 2px 줄임 (30px → 25.5px → 23px → 21px, 휴대폰 18.4 → 16.4px) */ color: var(--heading); letter-spacing: -0.02em; }
 .section-head h2 { position: relative; width: fit-content; line-height: 1.15; }
 .section-head h2::before { content: ''; display: block; width: 100%; height: 3px; border-radius: 1.5px; background: linear-gradient(90deg, #e2bb52, var(--gold)); margin-bottom: 2px; }   /* 제목 위 선: 제목 글자 길이만큼, 제목과 2px 간격. 12-03 두께 4px→1/3→4px→3px, 색은 주보 표지의 노랑→초록 그라데이션(진하게) */
 .section-head h2 .on-air { position: absolute; left: 100%; top: 50%; transform: translateY(calc(-50% + 3px)); white-space: nowrap; }   /* ON AIR는 선 길이에 포함하지 않음 */
