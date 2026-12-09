@@ -580,33 +580,88 @@
     }).catch(function () {});
   }
 
-  /* ---------- 홈 주일예배 칸: '주일 오전예배' 재생목록의 최신 영상을 설교 부분만 ----------
-   * 재생목록 맨 위(가장 최근) 영상을 알아낸 뒤, 시트 '설교' 탭에 같은 영상 링크가 있으면
-   * 그 줄의 시작·끝 시간으로 설교 부분만 재생(끝 5초 페이드). 없으면 영상 처음부터.
+  /* ---------- 영상 칸 = 대표 그림 + 오른쪽 아래 '재생' 표시 (12-10 B안) ----------
+   * 유튜브 창을 바로 띄우면 채널 아이콘·제목·빨간 버튼·'다음에서 보기'가 그림 위에 겹침.
+   * 처음엔 대표 그림만 보여 주고, 누르면 그 자리에서 유튜브가 재생됨. 페이지도 빨리 열림.
    */
-  function renderLatestWorship(homeEl, list, items) {
-    var cap = document.querySelector('[data-latest-sermon-caption]');
+  var plCache = {};
+  function playlistIds(list) {          // 재생목록의 영상 ID 목록(위에서부터 순서대로)
+    if (!plCache[list]) {
+      plCache[list] = loadYouTubeApi().then(function () {
+        return new Promise(function (resolve) {
+          var box = document.createElement('div');
+          box.style.cssText = 'position:absolute;left:-9999px;top:0;width:320px;height:180px;';
+          var d = document.createElement('div');
+          box.appendChild(d); document.body.appendChild(box);
+          var done = false;
+          function finish(ids) { if (done) return; done = true; try { p.destroy(); } catch (e) {} box.remove(); resolve(ids || []); }
+          var p = new YT.Player(d, {
+            playerVars: { listType: 'playlist', list: list },
+            events: {
+              onReady: function () {
+                var ids = (p.getPlaylist && p.getPlaylist()) || [];
+                var v = (p.getVideoData && p.getVideoData()) || {};
+                finish(ids.length ? ids : (v.video_id ? [v.video_id] : []));
+              },
+              onError: function () { finish([]); }
+            }
+          });
+          setTimeout(function () { finish([]); }, 20000);
+        });
+      }).catch(function () { return []; });
+    }
+    return plCache[list];
+  }
+  var titleCache = {};
+  function ytTitle(id) {                // 유튜브 영상 제목 (oEmbed)
+    if (!titleCache[id]) {
+      titleCache[id] = fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id))
+        .then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { return j.title || ''; })
+        .catch(function () { return ''; });
+    }
+    return titleCache[id];
+  }
+  var sermonItemsP;
+  function sermonItems() {              // 시트 '설교' 탭 (예시 줄이면 빈 목록)
+    if (!sermonItemsP) sermonItemsP = sermonRows().then(function (r) { return r.sample ? [] : r.items; }).catch(function () { return []; });
+    return sermonItemsP;
+  }
+  function mountFace(el, id, label, onPlay) {
+    el.innerHTML = '<button type="button" class="yt-face" aria-label="' + esc(label || '영상') + ' 재생">' +
+      '<img src="https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg" alt="" loading="lazy"><span class="yt-play">재생</span></button>';
+    el.querySelector('.yt-face').addEventListener('click', function () {
+      if (onPlay) onPlay(); else plainSermon(el, { id: id, title: label, start: 0 }, true);
+    });
+  }
+  // 영상 아래 한 줄: 시트에 같은 영상이 있으면 시트 제목·본문·설교자, 없으면 유튜브 제목
+  function fillCaption(cap, kind, id, items) {
+    if (!cap) return;
+    var s = items.filter(function (x) { return x.id === id; })[0];
+    if (s) { setCaption(cap, kind, s.title, s.text, s.preacher); return; }
+    setCaption(cap, kind);
+    ytTitle(id).then(function (t) { if (t) setCaption(cap, kind, t); });
+  }
+  // 재생목록의 n번째(0부터) 영상을 그림 칸으로. 시트에 시작·끝 시간이 있으면 누를 때 설교 부분만
+  function faceFromPlaylist(el, cap, kind, list, n) {
     if (cap) cap.setAttribute('data-cap-fixed', '1');
-    homeEl.innerHTML = '<div></div>';
-    loadYouTubeApi().then(function () {
-      var done = false;
-      var p = new YT.Player(homeEl.firstChild, {
-        playerVars: { listType: 'playlist', list: list, rel: 0 },
-        events: { onReady: function () {
-          if (done) return; done = true;
-          var ids = (p.getPlaylist && p.getPlaylist()) || [];
-          var d = (p.getVideoData && p.getVideoData()) || {};
-          var id = ids[0] || d.video_id;
-          if (!id) return;                     // 못 알아내면 재생목록 플레이어를 그대로 둠
-          var s = items.filter(function (x) { return x.id === id; })[0];
-          var title = id === d.video_id ? d.title : '';
-          if (!s) s = { id: id, title: title, start: 0, end: 0, kind: YT_LABEL.worship };
-          try { p.destroy(); } catch (e) {}
-          playSermon(homeEl, s, false);
-          if (cap) setCaption(cap, s.kind || YT_LABEL.worship, s.title, s.text, s.preacher);
-        } }
-      });
-    }).catch(function () { setVideo(homeEl, 'worship'); });
+    return Promise.all([playlistIds(list), sermonItems()]).then(function (res) {
+      var id = res[0][n];
+      if (!id) return false;
+      var items = res[1];
+      var s = items.filter(function (x) { return x.id === id; })[0] || { id: id, start: 0, end: 0 };
+      mountFace(el, id, YT_LABEL[kind], function () { playSermon(el, s, true); });
+      fillCaption(cap, YT_LABEL[kind], id, items);
+      return true;
+    });
+  }
+
+  /* 홈 주일오전예배 칸: '주일 오전예배' 재생목록의 최신 영상. 시트 '설교' 탭에 같은 영상 링크가 있으면
+   * 누를 때 그 줄의 시작·끝 시간으로 설교 부분만 재생(끝 5초 페이드). 없으면 영상 처음부터. */
+  function renderLatestWorship(homeEl, list) {
+    var cap = document.querySelector('[data-latest-sermon-caption]');
+    faceFromPlaylist(homeEl, cap, 'worship', list, 0).then(function (ok) {
+      if (!ok) setVideo(homeEl, 'worship');
+    });
   }
 
   function renderSermons() {
@@ -620,7 +675,7 @@
       var items = res.items;
       var wl = (S.youtube && S.youtube.playlists && S.youtube.playlists.worship) || '';
       if (homeEl && wl) {
-        renderLatestWorship(homeEl, wl, res.sample ? [] : items);
+        // 재생목록이 있으면 renderVideos의 renderLatestWorship이 처리
       } else if (homeEl && items.length && !res.sample) {
         playSermon(homeEl, items[0], false);
         var cap = document.querySelector('[data-latest-sermon-caption]');
@@ -777,16 +832,31 @@
         row.innerHTML = '<div class="video">' + placeholder(YT_LABEL[kind] + ' 영상 자리', '유튜브 재생목록을 연결하면 최근 영상 ' + count + '개가 이곳에 나타납니다.') + '</div>';
         return;
       }
-      // videoseries 주소는 index를 무시하므로 listType=playlist 주소로 n번째 영상을 띄움
-      var list = (src.match(/[?&]list=([^&]+)/) || [])[1];
-      var html = '';
-      for (var i = 1; i <= count; i++) {
-        html += '<div class="sermon-cell"><div class="video"><iframe src="' + esc('https://www.youtube.com/embed?listType=playlist&list=' + list + '&index=' + i + '&enablejsapi=1&origin=' + encodeURIComponent(location.origin)) + '" title="' + esc(YT_LABEL[kind]) + ' 최근 영상 ' + i + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
-          '<p class="video-cap"></p></div>';
+      var plist = S.youtube && S.youtube.playlists && S.youtube.playlists[kind];
+      var list = plist || (src.match(/[?&]list=([^&]+)/) || [])[1];
+      function iframeRow() {
+        // videoseries 주소는 index를 무시하므로 listType=playlist 주소로 n번째 영상을 띄움
+        var html = '';
+        for (var i = 1; i <= count; i++) {
+          html += '<div class="sermon-cell"><div class="video"><iframe src="' + esc('https://www.youtube.com/embed?listType=playlist&list=' + list + '&index=' + i + '&enablejsapi=1&origin=' + encodeURIComponent(location.origin)) + '" title="' + esc(YT_LABEL[kind]) + ' 최근 영상 ' + i + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
+            '<p class="video-cap"></p></div>';
+        }
+        row.innerHTML = html;
+        row.querySelectorAll('.sermon-cell').forEach(function (cell) {
+          attachCaption(cell.querySelector('iframe'), cell.querySelector('.video-cap'), YT_LABEL[kind]);
+        });
       }
-      row.innerHTML = html;
-      row.querySelectorAll('.sermon-cell').forEach(function (cell) {
-        attachCaption(cell.querySelector('iframe'), cell.querySelector('.video-cap'), YT_LABEL[kind]);
+      if (!plist) { iframeRow(); return; }
+      // 재생목록이 있으면 최근 영상 count개를 대표 그림 칸으로 (누르면 재생)
+      var cells = '';
+      for (var j = 0; j < count; j++) cells += '<div class="sermon-cell"><div class="video"></div><p class="video-cap"></p></div>';
+      row.innerHTML = cells;
+      playlistIds(plist).then(function (ids) {
+        if (!ids.length) { iframeRow(); return; }
+        row.querySelectorAll('.sermon-cell').forEach(function (cell, i) {
+          if (!ids[i]) { cell.remove(); return; }
+          faceFromPlaylist(cell.querySelector('.video'), cell.querySelector('.video-cap'), kind, plist, i);
+        });
       });
     });
   }
@@ -815,6 +885,17 @@
   function renderVideos() {
     document.querySelectorAll('[data-youtube]').forEach(function (el) {
       var kind = el.getAttribute('data-youtube');
+      var plist = kind !== 'live' && S.youtube && S.youtube.playlists && S.youtube.playlists[kind];
+      if (plist) {                       // 재생목록 최신 영상을 대표 그림 칸으로 (12-10 B안)
+        if (el.hasAttribute('data-latest-sermon') && kind === 'worship') { renderLatestWorship(el, plist); return; }
+        var fcap = el.parentNode.querySelector('[data-yt-caption]');
+        faceFromPlaylist(el, fcap, kind, plist, 0).then(function (ok) {
+          if (ok) return;
+          setVideo(el, kind);
+          if (fcap) { fcap.removeAttribute('data-cap-fixed'); attachCaption(el.querySelector('iframe'), fcap, YT_LABEL[kind]); }
+        });
+        return;
+      }
       setVideo(el, kind);
       var cap = el.parentNode.querySelector('[data-yt-caption]');
       if (cap) attachCaption(el.querySelector('iframe'), cap, YT_LABEL[kind]);
