@@ -360,7 +360,7 @@
   }
 
   /* ---------- 유튜브 ---------- */
-  var YT_LABEL = { live: '생중계', worship: '주일예배', praiseWorship: '찬양예배', series: '설교 시리즈', praise: '찬양' };
+  var YT_LABEL = { live: '생중계', worship: '주일오전예배', praiseWorship: '주일오후찬양예배', friday: '금요심야기도회', series: '설교 시리즈', praise: '찬양' };
 
   function ytSrc(kind) {
     var y = S.youtube || {};
@@ -423,7 +423,7 @@
           id: youtubeId(r[4]),
           start: toSeconds(r[5]) || startFromLink(r[4]),
           end: toSeconds(r[6]),
-          kind: r[7] || '주일예배'      // H열 '예배'(주일예배·찬양예배·수요예배 등). 비면 주일예배
+          kind: r[7] || YT_LABEL.worship   // H열 '예배'(주일오전예배·주일오후찬양예배 등). 비면 주일오전예배
         };
       }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
       return { items: items, sample: res.sample };
@@ -600,10 +600,10 @@
           if (!id) return;                     // 못 알아내면 재생목록 플레이어를 그대로 둠
           var s = items.filter(function (x) { return x.id === id; })[0];
           var title = id === d.video_id ? d.title : '';
-          if (!s) s = { id: id, title: title, start: 0, end: 0, kind: '주일예배' };
+          if (!s) s = { id: id, title: title, start: 0, end: 0, kind: YT_LABEL.worship };
           try { p.destroy(); } catch (e) {}
           playSermon(homeEl, s, false);
-          if (cap) setCaption(cap, s.kind || '주일예배', s.title, s.text, s.preacher);
+          if (cap) setCaption(cap, s.kind || YT_LABEL.worship, s.title, s.text, s.preacher);
         } }
       });
     }).catch(function () { setVideo(homeEl, 'worship'); });
