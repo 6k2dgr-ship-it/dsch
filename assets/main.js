@@ -580,6 +580,35 @@
     }).catch(function () {});
   }
 
+  /* ---------- 홈 주일예배 칸: '주일 오전예배' 재생목록의 최신 영상을 설교 부분만 ----------
+   * 재생목록 맨 위(가장 최근) 영상을 알아낸 뒤, 시트 '설교' 탭에 같은 영상 링크가 있으면
+   * 그 줄의 시작·끝 시간으로 설교 부분만 재생(끝 5초 페이드). 없으면 영상 처음부터.
+   */
+  function renderLatestWorship(homeEl, list, items) {
+    var cap = document.querySelector('[data-latest-sermon-caption]');
+    if (cap) cap.setAttribute('data-cap-fixed', '1');
+    homeEl.innerHTML = '<div></div>';
+    loadYouTubeApi().then(function () {
+      var done = false;
+      var p = new YT.Player(homeEl.firstChild, {
+        playerVars: { listType: 'playlist', list: list, rel: 0 },
+        events: { onReady: function () {
+          if (done) return; done = true;
+          var ids = (p.getPlaylist && p.getPlaylist()) || [];
+          var d = (p.getVideoData && p.getVideoData()) || {};
+          var id = ids[0] || d.video_id;
+          if (!id) return;                     // 못 알아내면 재생목록 플레이어를 그대로 둠
+          var s = items.filter(function (x) { return x.id === id; })[0];
+          var title = id === d.video_id ? d.title : '';
+          if (!s) s = { id: id, title: title, start: 0, end: 0, kind: '주일예배' };
+          try { p.destroy(); } catch (e) {}
+          playSermon(homeEl, s, false);
+          if (cap) setCaption(cap, s.kind || '주일예배', s.title, s.text, s.preacher);
+        } }
+      });
+    }).catch(function () { setVideo(homeEl, 'worship'); });
+  }
+
   function renderSermons() {
     // 홈: 설교 탭에 내용이 있으면 '최근 주일예배' 자리에 최신 설교(설교 부분부터)
     var homeEl = document.querySelector('[data-latest-sermon]');
@@ -589,7 +618,10 @@
 
     sermonRows().then(function (res) {
       var items = res.items;
-      if (homeEl && items.length && !res.sample) {
+      var wl = (S.youtube && S.youtube.playlists && S.youtube.playlists.worship) || '';
+      if (homeEl && wl) {
+        renderLatestWorship(homeEl, wl, res.sample ? [] : items);
+      } else if (homeEl && items.length && !res.sample) {
         playSermon(homeEl, items[0], false);
         var cap = document.querySelector('[data-latest-sermon-caption]');
         if (cap) { cap.setAttribute('data-cap-fixed', '1'); setCaption(cap, items[0].kind, items[0].title, items[0].text, items[0].preacher); }
